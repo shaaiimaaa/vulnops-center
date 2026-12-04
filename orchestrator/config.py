@@ -12,11 +12,11 @@ OPENVAS_USER = os.getenv("OPENVAS_USERNAME", "admin")
 OPENVAS_PASSWORD = os.getenv("OPENVAS_PASSWORD", "")
 
 
-# Lab victim: Metasploitable 2 on an isolated VirtualBox/VMware host-only network.
+# Lab victim: Metasploitable 2 on an isolated VMware/VirtualBox lab network.
 # Never point the pipeline at a machine you are not authorised to scan.
 TARGETS = {
     "metasploitable2": {
-        "ip": os.getenv("METASPLOITABLE_IP", "192.168.56.101"),
+        "ip": os.getenv("METASPLOITABLE_IP", "192.168.47.129"),
         "ports": os.getenv("METASPLOITABLE_PORTS", "1-65535"),
     },
 }

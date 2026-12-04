@@ -4,7 +4,7 @@ const t = require('../tickets');
 
 const team = t.DEFAULT_TEAM;
 const who = (id) => team.find((m) => m.id === id);
-const finding = { id: 282, title: 'Samba smbd 3.0.20 - CVE-2007-2447', severity: 'High', priority: 'P2', host: '192.168.56.101', port: 445 };
+const finding = { id: 282, title: 'Samba smbd 3.0.20 - CVE-2007-2447', severity: 'High', priority: 'P2', host: '192.168.47.129', port: 445 };
 const now = Date.parse('2026-11-30T10:00:00Z');
 const act = (cur, req, actor, at = now) => t.applyAction(cur, req, { actor: who(actor), team, finding, now: at });
 

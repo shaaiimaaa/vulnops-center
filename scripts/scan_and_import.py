@@ -21,7 +21,7 @@ HEADERS = {"Authorization": f"Token {API_KEY}", "Content-Type": "application/jso
 
 if len(sys.argv) < 3:
     print("Usage: python3 scan_and_import.py <target> <ports> [test_name]")
-    print("Exemple: python3 scan_and_import.py 192.168.56.101 21,22,23,139,445,3306,5432,6667 'Metasploitable2 Scan'")
+    print("Exemple: python3 scan_and_import.py 192.168.47.129 21,22,23,139,445,3306,5432,6667 'Metasploitable2 Scan'")
     sys.exit(1)
 
 target = sys.argv[1]

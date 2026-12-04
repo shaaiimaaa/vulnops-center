@@ -4,7 +4,7 @@ import pytest
 
 from app import features as feat, llm, notes, scoring
 
-VICTIM = "192.168.56.101"  # Metasploitable 2 on a VirtualBox host-only network
+VICTIM = "192.168.47.129"  # Metasploitable 2 in the VMware lab (same IP as samples/)
 
 OPENVAS_VSFTPD = {
     "id": 186, "severity": "High", "test": 49, "known_exploited": False, "epss_score": None,
@@ -173,7 +173,7 @@ def test_train_model(tmp_path):
 
 def test_default_credentials_count_as_trivially_exploitable():
     f = {"title": "Apache Tomcat Manager Default / No Credentials", "severity": "Critical",
-         "description": "**Severity**: 10.0\nThe manager uses default credentials tomcat:tomcat.", "file_path": "192.168.56.101:8180"}
+         "description": "**Severity**: 10.0\nThe manager uses default credentials tomcat:tomcat.", "file_path": "192.168.47.129:8180"}
     score, src = feat.exploitability(f)
     assert score == 9.0 and "no authentication" in src
 
@@ -213,9 +213,9 @@ def test_label_cli_groups_and_saves(tmp_path, monkeypatch):
     from tools import label_cli
     src = tmp_path / "sheet.csv"
     src.write_text("finding_id,title,severity,host,port,cves,manual_priority\n"
-                   "1,TCP Timestamps_192.168.56.101_general/tcp,Info,192.168.56.101,,,\n"
-                   "2,TCP Timestamps_192.168.56.102_general/tcp,Info,192.168.56.102,,,\n"
-                   "3,MySQL root without password,High,192.168.56.101,3306,,\n", encoding="utf-8")
+                   "1,TCP Timestamps_192.168.47.129_general/tcp,Info,192.168.47.129,,,\n"
+                   "2,TCP Timestamps_192.168.47.130_general/tcp,Info,192.168.47.130,,,\n"
+                   "3,MySQL root without password,High,192.168.47.129,3306,,\n", encoding="utf-8")
     answers = iter(["4", "1"])
     monkeypatch.setattr("builtins.input", lambda _: next(answers))
     dst = tmp_path / "done.csv"
@@ -263,14 +263,14 @@ def test_complete_llm_plan_is_kept():
 
 def test_default_credentials_template_for_unknown_product():
     from app.llm import template_remediation
-    text = template_remediation({"title": "Web admin console Default / No Credentials (HTTP)_192.168.56.101_8080/tcp"})
+    text = template_remediation({"title": "Web admin console Default / No Credentials (HTTP)_192.168.47.129_8080/tcp"})
     assert "default account passwords" in text and "Upgrade" not in text
 
 
 def test_metasploitable_templates():
     from app.llm import template_remediation
     assert "username map script" in template_remediation({"title": "Samba MS-RPC Remote Shell Command Execution"})
-    assert "UnrealIRCd" in template_remediation({"title": "Check for Backdoor in UnrealIRCd_192.168.56.101_6667/tcp"})
+    assert "UnrealIRCd" in template_remediation({"title": "Check for Backdoor in UnrealIRCd_192.168.47.129_6667/tcp"})
     assert "--allow" in template_remediation({"title": "DistCC Remote Code Execution Vulnerability"})
     assert "ingreslock" in template_remediation({"title": "Possible Backdoor: Ingreslock", "description": "bind shell"})
 
@@ -280,3 +280,26 @@ def test_unfinished_fix_sentence_is_replaced_by_template():
     finding = {"title": "Apache Tomcat Manager Default Credentials"}
     text, completed = complete_sections("Risk: Default credentials give full manager access.\nFix: Upgrade and block access to port", finding)
     assert completed and "Tomcat manager credentials" in text and "to port\n" not in text
+
+
+def test_active_check_and_rce_raise_exploitability():
+    ghostcat = {"title": f"Apache Tomcat AJP RCE Vulnerability (Ghostcat) - Active Check_{VICTIM}_8009/tcp",
+                "severity": "Critical", "description": f"**Host**: {VICTIM}\n**Port**: 8009/tcp\n**Severity**: 9.8"}
+    x = feat.build_features(ghostcat)
+    assert x["exploitability"] == 9.5 and x["exposure"] == 9.0
+    assert scoring.score_finding(x)["priority"] == "P1"
+    distcc = {"title": "DistCC RCE Vulnerability (CVE-2004-2687)", "severity": "Critical",
+              "description": "**Port**: 3632/tcp\n**Severity**: 9.3\nRemote code execution through distccd."}
+    assert feat.exploitability(distcc) == (8.0, "remote code / command execution")
+
+
+def test_real_metasploitable2_report_ranking():
+    import pathlib
+    from tools import score_report
+    report = pathlib.Path(__file__).resolve().parents[3] / "samples" / "openvas-metasploitable2.xml"
+    rows = score_report.rank(score_report.findings_from_report(str(report)))
+    assert len(rows) == 58
+    top = " ".join(r["name"] for r in rows[:8])
+    assert "Ingreslock" in top and "vsftpd" in top
+    assert all(r["priority"] == "P1" for r in rows[:5])
+    assert rows[-1]["priority"] == "P4"

@@ -11,8 +11,8 @@
 ![Dashboard](https://img.shields.io/badge/dashboard-Angular%2019-teal)
 
 <p align="center">
-  <img src="docs/overview-demo.png" alt="Vue d'ensemble du dashboard (données de démonstration)" width="95%">
-  <br><sub>Vue d'ensemble du dashboard, affichée ici avec des <b>données de démonstration</b>.</sub>
+  <img src="docs/overview.png" alt="Vue d'ensemble du dashboard sur le scan OpenVAS de Metasploitable 2" width="95%">
+  <br><sub>Vue d'ensemble alimentée par le vrai scan OpenVAS de Metasploitable 2 fourni dans <code>samples/</code> (58 résultats).</sub>
 </p>
 
 ---
@@ -26,7 +26,7 @@
  │ OpenVAS │   │ API v2       │   │ + plan LLM local │   │ P1 7 j …     │   │ superviseur │
  └─────────┘   └──────────────┘   └──────────────────┘   └──────────────┘   └─────────────┘
       ▲                                                                             │
-      └─────────────────────────── Metasploitable 2 (192.168.56.101) ◀──────────────┘
+      └─────────────────────────── Metasploitable 2 (192.168.47.129) ◀──────────────┘
 ```
 
 | Couche | Dossier | Contenu |
@@ -58,8 +58,11 @@ réglé pour ses services les plus connus :
 Ces ports sont classés « sensibles » dans le facteur d'exposition, et chaque service a
 une fiche de remédiation de référence que le LLM reformule sans inventer de version.
 
+Dans le laboratoire de référence, la VM tourne sous VMware à l'adresse `192.168.47.129`
+(réseau NAT isolé). Changez `METASPLOITABLE_IP` si la vôtre est ailleurs.
+
 > ⚠️ Metasploitable 2 ne doit **jamais** être joignable depuis Internet. Utilisez un
-> réseau « host-only » (VirtualBox) ou un LAN isolé.
+> réseau NAT ou « host-only » isolé.
 
 ---
 
@@ -92,17 +95,57 @@ devant une porte dérobée exposée.
 
 | Facteur | Source |
 |---|---|
-| Exploitabilité | KEV ou porte dérobée (10), accès sans authentification (9), exploit public (8,5), EPSS, CVE connue (4) |
+| Exploitabilité | KEV ou porte dérobée (10), faille prouvée par un « Active Check » OpenVAS (9,5), accès sans authentification (9), exploit public (8,5), exécution de code à distance (8), EPSS, CVE connue (4) |
 | Exposition | port sensible de la liste Metasploitable (9), autre service réseau (6), pas de port (3) |
 | CVSS | champ DefectDojo, sévérité OpenVAS, ou à défaut le libellé de sévérité |
 | Criticité de l'actif | `ai-engine/data/asset_criticality.json` ou criticité du produit DefectDojo |
 
-Exemple : vsftpd 2.3.4 (CVSS 7,5, actif de criticité moyenne) donne V = 9,6 (niveau 5)
-et I = 5,62 (niveau 3), soit une case 15 (P2), relevée en **P1** par le garde-fou
-« porte dérobée ». Score : √(9,6 × 5,62) = **7,35**.
+Exemple réel : vsftpd 2.3.4 sur le port 21 (CVSS 9,8, actif de criticité moyenne) donne
+V = 0,6 × 10 + 0,4 × 9 = 9,6 (niveau 5) et I = 9,8 × 0,75 = 7,35 (niveau 4), soit la case
+20 et la priorité **P1**. Score : √(9,6 × 7,35) = **8,4**.
 
 Un modèle Random Forest optionnel (`tools/train_model.py`) peut remplacer la priorité de
 la matrice s'il fait au moins aussi bien sur des résultats classés à la main.
+
+---
+
+## 📊 Résultats sur un vrai scan de Metasploitable 2
+
+Le dépôt contient le rapport OpenVAS complet d'un scan de la VM
+(`samples/openvas-metasploitable2.xml`, 58 résultats, scan « Full and fast » de 1 h 22).
+On peut le classer hors ligne, sans DefectDojo ni LLM :
+
+```bash
+cd ai-engine/service
+python -m tools.score_report ../../samples/openvas-metasploitable2.xml --top 10 --markdown
+```
+
+| # | Vulnérabilité | Port | CVSS | V × I | Score | Priorité |
+|---|---|---|---|---|---|---|
+| 1 | Possible Backdoor: Ingreslock | 1524 | 10.0 | 5 × 4 = 20 | 8.49 | **P1** |
+| 2 | vsftpd Compromised Source Packages Backdoor - Active Check | 21 | 9.8 | 5 × 4 = 20 | 8.4 | **P1** |
+| 3 | Apache Tomcat AJP RCE (Ghostcat) - Active Check | 8009 | 9.8 | 5 × 4 = 20 | 8.27 | **P1** |
+| 4 | Distributed Ruby (dRuby/DRb) Multiple RCE | 8787 | 10.0 | 5 × 4 = 20 | 7.94 | **P1** |
+| 5 | vsftpd Compromised Source Packages Backdoor - Active Check | 6200 | 9.8 | 5 × 4 = 20 | 7.86 | **P1** |
+| 6 | VNC Brute Force Login | 5900 | 9.0 | 5 × 4 = 20 | 7.79 | **P1** |
+| 7 | PostgreSQL Default Credentials | 5432 | 9.0 | 5 × 4 = 20 | 7.79 | **P1** |
+| 8 | DistCC RCE (CVE-2004-2687) | 3632 | 9.3 | 5 × 4 = 20 | 7.66 | **P1** |
+| 9 | TWiki < 4.2.4 Multiple XSS / Command Execution | 80 | 10.0 | 4 × 4 = 16 | 7.35 | **P2** |
+| 10 | FTP Brute Force Logins With Default Credentials | 21 | 7.5 | 5 × 3 = 15 | 7.11 | **P2** |
+
+Sur les 58 résultats : **8 P1, 12 P2, 28 P3, 10 P4**. Les portes dérobées et les failles
+prouvées passent devant, alors qu'un tri par CVSS seul aurait mis en tête des résultats comme
+« Operating System End of Life » (CVSS 10, ici P2). Avec la criticité d'actif par défaut
+(moyenne), l'impact plafonne au niveau 4 : déclarez la VM « very high » dans
+`asset_criticality.json` pour utiliser toute la matrice.
+
+### Captures du laboratoire
+
+| OpenVAS : rapport du scan | OpenVAS : résultats |
+|---|---|
+| <img src="docs/lab/01-openvas-rapport.png" width="420"> | <img src="docs/lab/02-openvas-resultats.png" width="420"> |
+| **DefectDojo : import OpenVAS** | **DefectDojo : import Nmap** |
+| <img src="docs/lab/03-defectdojo-import-openvas.png" width="420"> | <img src="docs/lab/04-defectdojo-import-nmap.png" width="420"> |
 
 ---
 
@@ -137,7 +180,7 @@ cp dashboard/frontend/.env.example dashboard/frontend/.env
 cp ai-engine/data/asset_criticality.example.json ai-engine/data/asset_criticality.json
 ```
 
-Renseignez `METASPLOITABLE_IP` (par défaut `192.168.56.101`) et remplacez les valeurs `replace-with-...`.
+Renseignez `METASPLOITABLE_IP` (par défaut `192.168.47.129`) et remplacez les valeurs `replace-with-...`.
 
 ### Démarrage
 ```bash
@@ -159,17 +202,17 @@ docker compose up -d --build
 Depuis la page **Scans**, ou en ligne de commande :
 
 ```bash
-python3 scripts/scan_and_import.py 192.168.56.101 21,22,23,139,445,1524,3306,3632,5432,5900,6667,8180 "Metasploitable2 Scan"
+python3 scripts/scan_and_import.py 192.168.47.129 21,22,23,139,445,1524,3306,3632,5432,5900,6667,8180 "Metasploitable2 Scan"
 ```
 
-Le dépôt ne contient aucun résultat de scan : ils sont produits par votre propre laboratoire.
+Le seul résultat de scan versionné est le rapport de référence `samples/openvas-metasploitable2.xml`.
 
 ---
 
 ## ✅ Tests
 
 ```bash
-cd ai-engine/service && python -m pytest -q     # facteurs, matrice, garde-fous, notes, API
+cd ai-engine/service && python -m pytest -q     # facteurs, matrice, garde-fous, notes, API, scan réel
 cd dashboard/backend && npm test                # KPI, matrice 5×5, tickets
 cd dashboard/frontend && npx ng build           # compilation Angular
 ```

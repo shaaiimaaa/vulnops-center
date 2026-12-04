@@ -37,7 +37,7 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
 
           <label>
             <span>Target</span>
-            <input type="text" formControlName="target" placeholder="192.168.56.101 (Metasploitable 2)" />
+            <input type="text" formControlName="target" placeholder="192.168.47.129 (Metasploitable 2)" />
           </label>
 
           <label>

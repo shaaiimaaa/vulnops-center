@@ -11,7 +11,7 @@ SEVERITY_NUM = {"Critical": 4, "High": 3, "Medium": 2, "Low": 1, "Info": 0}
 # exposed without authentication: FTP (vsftpd 2.3.4, ProFTPD), Telnet, r-services, SMB (Samba 3.0.20),
 # Java RMI, ingreslock bind shell, NFS, MySQL, distccd, PostgreSQL, VNC, X11, UnrealIRCd, AJP, Tomcat.
 HIGH_RISK_PORTS = {21, 23, 139, 445, 512, 513, 514, 1099, 1524, 2049, 2121, 3306, 3389, 3632,
-                   5432, 5900, 6000, 6667, 6697, 8009, 8180, 2375, 6379, 9200, 11211, 27017}
+                   5432, 5900, 6000, 6667, 6697, 8009, 8180, 8787, 2375, 6379, 9200, 11211, 27017}
 
 EXPLOIT_PATTERNS = re.compile(
     r"\*EXPLOIT\*|EDB-ID|exploit-db|exploitdb|metasploit|known exploit|public exploit|"
@@ -27,6 +27,9 @@ BACKDOOR_PATTERNS = re.compile(
     r"backdoor|bind ?shell|root shell|ingreslock|command execution as root",
     re.I,
 )
+# OpenVAS "Active Check" VTs actually trigger the flaw on the target: the exploit is proven.
+ACTIVE_CHECK_PATTERNS = re.compile(r"active check", re.I)
+RCE_PATTERNS = re.compile(r"remote code execution|\bRCE\b|command execution|arbitrary command|execute arbitrary", re.I)
 CVE_PATTERN = re.compile(r"CVE-\d{4}-\d{4,}", re.I)
 
 CRITICALITY_LEVELS = {"very high": 10.0, "high": 8.0, "medium": 5.0, "low": 3.0, "very low": 1.0, "none": 1.0}
@@ -80,15 +83,19 @@ def extract_cves(finding: dict) -> list[str]:
 
 
 def exploitability(finding: dict) -> tuple[float, str]:
-    """0-10: KEV / backdoor > trivially exploitable > public exploit > EPSS > CVE known > nothing."""
+    """0-10: KEV / backdoor > active check > no auth > public exploit > RCE > EPSS > CVE known > nothing."""
     if finding.get("known_exploited"):
         return 10.0, "CISA KEV"
     text = _text(finding)
     if BACKDOOR_PATTERNS.search(text):
         return 10.0, "backdoor / bind shell (no exploit development needed)"
+    if ACTIVE_CHECK_PATTERNS.search(finding.get("title") or ""):
+        return 9.5, "proven by an active check of the scanner"
     candidates = []
     if EXPLOIT_PATTERNS.search(text):
         candidates.append((8.5, "public exploit referenced"))
+    if RCE_PATTERNS.search(text):
+        candidates.append((8.0, "remote code / command execution"))
     if TRIVIAL_PATTERNS.search(text):
         candidates.append((9.0, "trivially exploitable (no authentication)"))
     epss = finding.get("epss_score")
