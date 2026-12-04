@@ -109,7 +109,7 @@ interface AnalyticsSnapshot {
       .bar-track span.low { background: var(--accent); }
       .bar-track span.info { background: var(--text-2); }
       .bar-track span.ai { background: linear-gradient(90deg, var(--accent), var(--ai)); }
-      .warning-panel { border-color: rgba(45,212,191,0.14); }
+      .warning-panel { border-color: rgba(13,110,253,0.14); }
       .empty-state { padding: 1rem; border-radius: 12px; border: 1px dashed var(--border); color:var(--text-2); }
       @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
     `,

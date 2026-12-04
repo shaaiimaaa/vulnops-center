@@ -16,17 +16,17 @@ import { CommandBarComponent } from '../command-bar/command-bar.component';
   template: `
     <app-command-bar [health]="health$ | async" [pageTitle]="pageTitle" (refresh)="onRefresh()"></app-command-bar>
     <main class="stage">
-      <h1 class="page-title">{{ pageTitle }}</h1>
+      <h1 class="page-title" *ngIf="pageTitle !== 'Overview' && pageTitle !== 'Finding details'">{{ pageTitle }}</h1>
       <router-outlet></router-outlet>
     </main>
-    <footer class="foot mono">VulnOps Center · lab use only · never scan a host you are not authorised to test</footer>
+    <footer class="foot">VulnOps Center · usage en laboratoire uniquement</footer>
   `,
   styles: [
     `
       :host { display: flex; flex-direction: column; min-height: 100vh; }
-      .stage { flex: 1; width: 100%; max-width: 1480px; margin: 0 auto; padding: 1.25rem 1.5rem 2rem; }
+      .stage { flex: 1; width: 100%; padding: 1.5rem 2rem 2rem; }
       .page-title { font-size: 1.35rem; margin: 0 0 1rem; }
-      .foot { text-align: center; font-size: .7rem; color: var(--text-muted); padding: .75rem; border-top: 1px solid var(--border); }
+      .foot { text-align: center; font-size: .75rem; color: var(--text-muted); padding: .75rem; border-top: 1px solid var(--border); }
     `,
   ],
 })

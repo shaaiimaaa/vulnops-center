@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="docs/overview.png" alt="Vue d'ensemble du dashboard sur le scan OpenVAS de Metasploitable 2" width="95%">
-  <br><sub>Vue d'ensemble alimentée par le vrai scan OpenVAS de Metasploitable 2 fourni dans <code>samples/</code> (58 résultats).</sub>
+  <br><sub>Dashboard alimenté par le vrai scan OpenVAS de Metasploitable 2 fourni dans <code>samples/</code> (58 résultats).</sub>
 </p>
 
 ---
@@ -151,13 +151,22 @@ prouvées passent devant, alors qu'un tri par CVSS seul aurait mis en tête des 
 
 ## 🖥️ Le dashboard
 
-Thème sombre « salle d'opérations », navigation en barre du haut et bandeau de cible permanent.
+Thème sombre (fond bleu nuit, cartes ardoise), en-tête « VulnOps Center Security Dashboard ».
 
-- **Overview** : jauge de posture, alerte active, matrice de risque 5×5 cliquable,
-  couloirs de priorité P1 à P4, ruban de sévérité et « hit list » des dix résultats les plus risqués.
-- **Findings**, **Tickets** (workflow de remédiation avec SLA), **Attack surface** (services par port),
-  **AI triage**, **Scans** (lancer Nmap ou OpenVAS sur la cible), **Analytics**, **Reports**, **Settings**.
-- Chaque fiche explique sa position dans la matrice (V × I) et les facteurs utilisés.
+- **Dashboard** : recherche CVE / vulnérabilité, filtre de sévérité, bouton **Filtrer**, bouton
+  **Exporter PDF** ; quatre compteurs (Total Findings, Critical, High, Risk Score Max) ;
+  graphique « Répartition des vulnérabilités » par sévérité ; **Liste des Findings** triée par
+  score, avec badge de sévérité, barre de risque « x /10 » et bouton **Voir recommandation IA**.
+- **Fiche d'une vulnérabilité** : bandeau bleu avec le titre, cartes Severity et Risk Score,
+  tableau **Analyse IA** (résumé, priorité, position dans la matrice V × I, facteurs, hôte, méthode),
+  **Plan de Remédiation**, **Références** (liens NVD / éditeur), puis le ticket de remédiation.
+- Autres pages : Findings, Tickets (workflow avec SLA), Assets, Analyse IA, Scans (lancer Nmap ou
+  OpenVAS sur la cible), Analytics, Rapports, Paramètres.
+
+<p align="center">
+  <img src="docs/finding-detail.png" alt="Fiche vsftpd 2.3.4 : analyse IA, plan de remédiation et références" width="90%">
+  <br><sub>Fiche « vsftpd 2.3.4 backdoor » du scan réel : P1, vraisemblance 5 × impact 4.</sub>
+</p>
 
 ---
 

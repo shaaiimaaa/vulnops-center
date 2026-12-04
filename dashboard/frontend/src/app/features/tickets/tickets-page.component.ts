@@ -95,7 +95,7 @@ interface ViewTab {
     .muted { color: var(--text-muted); }
     .late { color: var(--sev-critical); font-weight: 600; }
     .status, .flag, .prio { font-size: 0.72rem; font-weight: 600; padding: 0.18rem 0.5rem; border-radius: 999px; white-space: nowrap; }
-    .status.ASSIGNED { background: rgba(45,212,191,0.1); color: var(--primary); }
+    .status.ASSIGNED { background: rgba(13,110,253,0.1); color: var(--primary); }
     .status.IN_PROGRESS { background: rgba(105,65,198,0.1); color: var(--ai); }
     .status.RESOLVED { background: rgba(181,113,0,0.12); color: var(--sev-medium); }
     .status.REOPENED { background: rgba(180,35,24,0.1); color: var(--sev-critical); }

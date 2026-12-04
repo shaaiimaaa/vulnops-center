@@ -145,7 +145,7 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
       label { display: grid; gap: 0.4rem; color: var(--text-2); font-size: 0.8rem; }
       input, select { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 0.7rem 0.75rem; }
       .actions { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
-      button { background: rgba(45,212,191,0.14); border: 1px solid rgba(45,212,191,0.14); border-radius: 10px; color: var(--text); padding: 0.8rem 1rem; cursor: pointer; }
+      button { background: rgba(13,110,253,0.14); border: 1px solid rgba(13,110,253,0.14); border-radius: 10px; color: var(--text); padding: 0.8rem 1rem; cursor: pointer; }
       button[disabled] { opacity: 0.6; cursor: not-allowed; }
       .secondary-button { background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
       .hint, .form-note { color: var(--text-muted); font-size: 0.78rem; }
@@ -156,10 +156,10 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
       th, td { padding: 0.8rem 0.9rem; border-bottom: 1px solid var(--border); text-align: left; }
       th { color: var(--text-muted); background: var(--surface-alt); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.68rem; }
       .scan-row { cursor: pointer; }
-      .scan-row.selected { background: rgba(45,212,191,0.08); }
+      .scan-row.selected { background: rgba(13,110,253,0.08); }
       .status-badge { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 0.35rem 0.6rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
       .status-badge.pending { background: var(--border); color: var(--text-2); }
-      .status-badge.running { background: rgba(45,212,191,0.12); color: var(--primary); }
+      .status-badge.running { background: rgba(13,110,253,0.12); color: var(--primary); }
       .status-badge.importing { background: rgba(181,113,0,0.12); color: var(--sev-medium); }
       .status-badge.ai_analysis { background: rgba(105,65,198,0.12); color: var(--ai); }
       .status-badge.completed { background: rgba(6,118,71,0.12); color: var(--ok); }

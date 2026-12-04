@@ -113,7 +113,7 @@ interface ActionButton {
     .eyebrow { text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-size: 0.7rem; margin: 0; }
     h3 { margin: 0.2rem 0 0.8rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     .status, .flag { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; }
-    .status.ASSIGNED { background: rgba(45,212,191,0.1); color: var(--primary); }
+    .status.ASSIGNED { background: rgba(13,110,253,0.1); color: var(--primary); }
     .status.IN_PROGRESS { background: rgba(105,65,198,0.1); color: var(--ai); }
     .status.RESOLVED { background: rgba(181,113,0,0.12); color: var(--sev-medium); }
     .status.REOPENED { background: rgba(180,35,24,0.1); color: var(--sev-critical); }
@@ -128,7 +128,7 @@ interface ActionButton {
     .escalation { display: grid; gap: 0.2rem; border-left: 4px solid var(--sev-high); background: rgba(196,50,10,0.06); padding: 0.6rem 0.8rem; border-radius: 6px; margin-bottom: 0.8rem; }
     .resolution { margin-bottom: 0.8rem; } .resolution p { margin: 0.2rem 0 0; }
     .muted { color: var(--text-muted); font-size: 0.82rem; }
-    .actor-warning { background: rgba(45,212,191,0.06); border: 1px dashed rgba(45,212,191,0.3); padding: 0.6rem 0.8rem; border-radius: 8px; color: var(--primary); margin-bottom: 0.8rem; }
+    .actor-warning { background: rgba(13,110,253,0.06); border: 1px dashed rgba(13,110,253,0.3); padding: 0.6rem 0.8rem; border-radius: 8px; color: var(--primary); margin-bottom: 0.8rem; }
     .action-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem; }
     .action-buttons button { border-radius: 8px; padding: 0.5rem 0.9rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
     .action-buttons button.primary { border-color: var(--primary); color: var(--primary); }

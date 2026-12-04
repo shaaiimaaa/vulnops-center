@@ -101,7 +101,7 @@ interface AiInsightRow {
       .badge.critical { background: rgba(180,35,24,0.12); color:var(--sev-critical); }
       .badge.high { background: rgba(196,50,10,0.12); color:var(--sev-high); }
       .badge.medium { background: rgba(181,113,0,0.12); color:var(--sev-medium); }
-      .badge.low { background: rgba(45,212,191,0.12); color:var(--primary); }
+      .badge.low { background: rgba(13,110,253,0.12); color:var(--primary); }
       .badge.info { background: var(--border); color:var(--text); }
       .empty-state { padding:1rem; border-radius:12px; border:1px dashed var(--border); color:var(--text-2); }
     `,

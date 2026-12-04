@@ -29,7 +29,7 @@ import { Component, Input } from '@angular/core';
         width: 34px;
         height: 34px;
         border-radius: 50%;
-        border: 2px solid rgba(45,212,191,0.14);
+        border: 2px solid rgba(13,110,253,0.14);
         border-top-color: var(--accent);
         animation: spin 0.8s linear infinite;
         margin-bottom: 1rem;

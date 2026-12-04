@@ -38,7 +38,7 @@ export interface Finding {
   endpoint_id?: number | null;
   file_path?: string | null;
   line?: number | null;
-  references?: string[] | null;
+  references?: string[] | string | null;
   mitigation?: string | null;
   impact?: string | null;
   component_name?: string | null;

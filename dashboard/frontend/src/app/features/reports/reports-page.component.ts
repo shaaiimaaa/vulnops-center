@@ -133,7 +133,7 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
       .metric-card.critical { border-color: rgba(180,35,24,0.35); }
       .metric-card.high { border-color: rgba(196,50,10,0.35); }
       .metric-card.medium { border-color: rgba(181,113,0,0.35); }
-      .metric-card.low { border-color: rgba(45,212,191,0.35); }
+      .metric-card.low { border-color: rgba(13,110,253,0.35); }
       .metric-card.info { border-color: var(--border); }
       .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem; }
       .panel { background: var(--surface); border:1px solid var(--border); border-radius:16px; padding:1rem; }

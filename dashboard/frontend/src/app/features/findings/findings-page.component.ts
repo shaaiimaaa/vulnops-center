@@ -203,7 +203,7 @@ interface FindingsListResponse {
       .summary-box.critical { border-color: rgba(180,35,24,0.14); }
       .summary-box.high { border-color: rgba(196,50,10,0.14); }
       .summary-box.medium { border-color: rgba(181,113,0,0.14); }
-      .summary-box.low { border-color: rgba(45,212,191,0.14); }
+      .summary-box.low { border-color: rgba(13,110,253,0.14); }
       .summary-box.info { border-color: var(--border); }
 
       .toolbar {
@@ -216,7 +216,7 @@ interface FindingsListResponse {
       }
       input::placeholder { color:var(--text-muted); }
       button { cursor:pointer; }
-      .action-button { background: rgba(45,212,191,0.14); border-color: rgba(45,212,191,0.14); }
+      .action-button { background: rgba(13,110,253,0.14); border-color: rgba(13,110,253,0.14); }
       .secondary-button { background: var(--surface); }
 
       .panel, .table-wrapper { background: var(--surface); border:1px solid var(--border); border-radius:16px; }
@@ -237,7 +237,7 @@ interface FindingsListResponse {
       .badge.critical, .risk-pill.critical { background: rgba(180,35,24,0.12); color:var(--sev-critical); }
       .badge.high, .risk-pill.high { background: rgba(196,50,10,0.12); color:var(--sev-high); }
       .badge.medium, .risk-pill.medium { background: rgba(181,113,0,0.12); color:var(--sev-medium); }
-      .badge.low, .risk-pill.low { background: rgba(45,212,191,0.12); color:var(--primary); }
+      .badge.low, .risk-pill.low { background: rgba(13,110,253,0.12); color:var(--primary); }
       .badge.info, .risk-pill.info { background: var(--border); color:var(--text); }
       .pagination { display:flex; align-items:center; justify-content:flex-end; gap:0.75rem; margin-top:1rem; color:var(--text-2); }
       .date-field { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--text-muted); font-size: 0.8rem; }

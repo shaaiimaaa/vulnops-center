@@ -1,36 +1,35 @@
-/* VulnOps Center - "Night Ops" theme.
-   Dark operations-room palette: every page reads these CSS variables, so the whole
-   dashboard can be re-themed from this file alone. */
+/* VulnOps Center - dark dashboard theme (navy background, slate cards, Bootstrap-like accents).
+   Every page reads these CSS variables. */
 :root {
   color-scheme: dark;
 
-  --primary: #2dd4bf;        /* teal: actions, active tab, focus */
-  --primary-dark: #e6edf7;   /* headings (light on dark) */
-  --accent: #f59e0b;         /* amber: target, warnings */
-  --ai: #a78bfa;             /* AI-generated content */
+  --primary: #0d6efd;        /* blue: buttons, links, active tab */
+  --primary-dark: #ffffff;   /* headings */
+  --accent: #0dcaf0;         /* cyan: risk score max, AI */
+  --ai: #0dcaf0;
 
-  --bg: #070d1a;
-  --surface: #0f1729;
-  --surface-alt: #131d33;
-  --hover: #18243f;
-  --border: #22304d;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-alt: #111827;
+  --hover: #2b3648;
+  --border: #334155;
 
-  --text: #e6edf7;
-  --text-2: #b6c2d6;
-  --text-muted: #7d8aa3;
+  --text: #f1f5f9;
+  --text-2: #cbd5e1;
+  --text-muted: #94a3b8;
 
-  --sev-critical: #f43f5e;
-  --sev-high: #fb923c;
-  --sev-medium: #facc15;
-  --sev-low: #38bdf8;
-  --ok: #34d399;
+  --sev-critical: #dc3545;
+  --sev-high: #ffc107;
+  --sev-medium: #0dcaf0;
+  --sev-low: #198754;
+  --ok: #198754;
 
-  --radius: 6px;
-  --shadow: 0 0 0 1px rgba(45, 212, 191, 0.04), 0 8px 24px rgba(0, 0, 0, 0.35);
-  --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 16px;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  --mono: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
 
-  font-family: "Inter", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 14px;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
   background: var(--bg);
   color: var(--text);
 }
@@ -41,18 +40,13 @@ html, body {
   margin: 0;
   min-height: 100%;
   color: var(--text);
-  background:
-    radial-gradient(1200px 600px at 85% -10%, rgba(45, 212, 191, 0.08), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgba(245, 158, 11, 0.05), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
 }
 
 body { min-height: 100vh; }
 
 h1, h2, h3, p { margin-top: 0; }
-h1, h2, h3 { color: var(--primary-dark); font-weight: 600; letter-spacing: -0.01em; }
-h3 { text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.12em; color: var(--text-muted); }
+h1, h2, h3 { color: var(--primary-dark); font-weight: 700; }
 
 a { color: var(--primary); }
 
@@ -64,32 +58,29 @@ input, select, textarea {
   border: 1px solid var(--border) !important;
   border-radius: var(--radius);
 }
-input:focus, select:focus, textarea:focus { outline: 2px solid rgba(45, 212, 191, 0.35); border-color: var(--primary) !important; }
+input:focus, select:focus, textarea:focus { outline: 3px solid rgba(13, 110, 253, 0.35); border-color: var(--primary) !important; }
 
 button[type="submit"], .primary-button {
   background: var(--primary) !important;
-  color: #04201c !important;
+  color: #fff !important;
   border: 1px solid var(--primary) !important;
   font-weight: 600;
 }
 button[type="submit"]:disabled { opacity: 0.45; }
 
-/* Panels: flat, bordered, with a thin teal top edge */
+/* Panels: rounded slate cards */
 .table-wrapper, .card, .panel {
   background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-top: 2px solid rgba(45, 212, 191, 0.35) !important;
+  border: none !important;
   border-radius: var(--radius) !important;
   box-shadow: var(--shadow);
 }
 
 table { border-collapse: collapse; }
 table th {
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  background: var(--surface-alt);
+  color: #fff;
+  font-weight: 700;
+  background: #212529;
 }
 table td { border-color: var(--border) !important; }
 tr:hover td { background: var(--hover); }
@@ -98,4 +89,25 @@ tr:hover td { background: var(--hover); }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: #26344f; border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+/* Shared look of the dashboard */
+.badge-sev { display: inline-block; padding: .3rem .55rem; border-radius: 6px; font-size: .8rem; font-weight: 700; color: #fff; background: #6c757d; }
+.badge-sev.critical { background: #dc3545; }
+.badge-sev.high { background: #fd7e14; }
+.badge-sev.medium { background: #ffc107; color: #111; }
+.badge-sev.low { background: #198754; }
+.btn { display: inline-flex; align-items: center; gap: .4rem; border: none; border-radius: 8px; padding: .55rem 1rem; font-weight: 500; cursor: pointer; text-decoration: none; color: #fff; }
+.btn-primary { background: #0d6efd; } .btn-primary:hover { background: #0b5ed7; }
+.btn-danger { background: #dc3545; } .btn-danger:hover { background: #bb2d3b; }
+.btn-outline-info { background: transparent; color: #0dcaf0; border: 1px solid #0dcaf0; }
+.btn-outline-info:hover { background: rgba(13, 202, 240, .1); }
+.risk-bar { position: relative; height: 26px; border-radius: 6px; background: #334155; overflow: hidden; min-width: 160px; }
+.risk-bar > i { position: absolute; inset: 0 auto 0 0; background: #dc3545; }
+.risk-bar > i.high { background: #fd7e14; } .risk-bar > i.medium { background: #ffc107; } .risk-bar > i.low { background: #198754; }
+.risk-bar > span { position: relative; display: block; text-align: center; line-height: 26px; font-size: .82rem; font-weight: 700; color: #fff; }
+
+@media print {
+  app-command-bar, .no-print, footer { display: none !important; }
+  body { background: #fff; color: #000; }
+}
