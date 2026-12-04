@@ -1,4 +1,6 @@
-# 📡 VulnOps Center
+# 👁️ Vigie, pilotage des vulnérabilités
+
+<sub>Dépôt <code>vulnops-center</code>. « Vigie » : celle qui fait le guet et signale le danger avant qu'il n'arrive.</sub>
 
 > Une chaîne locale de gestion des vulnérabilités, testée sur **Metasploitable 2** :
 > on scanne la machine, on centralise les résultats, on calcule un risque
@@ -11,8 +13,8 @@
 ![Dashboard](https://img.shields.io/badge/dashboard-Angular%2019-teal)
 
 <p align="center">
-  <img src="docs/overview.png" alt="Vue d'ensemble du dashboard sur le scan OpenVAS de Metasploitable 2" width="95%">
-  <br><sub>Dashboard alimenté par le vrai scan OpenVAS de Metasploitable 2 fourni dans <code>samples/</code> (58 résultats).</sub>
+  <img src="docs/overview.png" alt="Tableau de bord Vigie sur le scan OpenVAS de Metasploitable 2" width="95%">
+  <br><sub>Tableau de bord alimenté par le vrai scan OpenVAS de Metasploitable 2 fourni dans <code>samples/</code> (58 résultats).</sub>
 </p>
 
 ---
@@ -151,20 +153,24 @@ prouvées passent devant, alors qu'un tri par CVSS seul aurait mis en tête des 
 
 ## 🖥️ Le dashboard
 
-Thème sombre (fond bleu nuit, cartes ardoise), en-tête « VulnOps Center Security Dashboard ».
+Thème clair et sobre : fond gris très pâle, cartes blanches, une seule couleur d'accent (bleu) et
+les couleurs de sévérité réservées aux badges. Pas de graphique décoratif : des chiffres et un tableau
+lisibles, en français.
 
-- **Dashboard** : recherche CVE / vulnérabilité, filtre de sévérité, bouton **Filtrer**, bouton
-  **Exporter PDF** ; quatre compteurs (Total Findings, Critical, High, Risk Score Max) ;
-  graphique « Répartition des vulnérabilités » par sévérité ; **Liste des Findings** triée par
-  score, avec badge de sévérité, barre de risque « x /10 » et bouton **Voir recommandation IA**.
-- **Fiche d'une vulnérabilité** : bandeau bleu avec le titre, cartes Severity et Risk Score,
-  tableau **Analyse IA** (résumé, priorité, position dans la matrice V × I, facteurs, hôte, méthode),
-  **Plan de Remédiation**, **Références** (liens NVD / éditeur), puis le ticket de remédiation.
-- Autres pages : Findings, Tickets (workflow avec SLA), Assets, Analyse IA, Scans (lancer Nmap ou
-  OpenVAS sur la cible), Analytics, Rapports, Paramètres.
+- **Tableau de bord** : quatre chiffres clés (vulnérabilités, critiques, priorité P1, risque maximal),
+  la **répartition par sévérité** en cinq tuiles (nombre et pourcentage), puis le tableau
+  **Vulnérabilités à traiter**, trié par priorité puis par score : priorité, nom, emplacement
+  (IP · port), sévérité, score avec une fine barre, et lien **Voir l'analyse**. Recherche instantanée,
+  filtre de sévérité et export PDF.
+- **Fiche d'une vulnérabilité** : titre, emplacement, sévérité et priorité ; trois chiffres
+  (score /10, vraisemblance /5, impact /5) avec les facteurs qui les expliquent ; l'analyse, le
+  **plan de remédiation**, les informations techniques, les **références** (NVD, éditeur), le ticket
+  de remédiation et, repliée, la description d'origine du scanner et le détail du calcul.
+- Autres pages : Vulnérabilités, Tickets (workflow avec SLA), Actifs, Analyse IA, Scans (lancer Nmap
+  ou OpenVAS sur la cible), Statistiques, Rapports, Paramètres.
 
 <p align="center">
-  <img src="docs/finding-detail.png" alt="Fiche vsftpd 2.3.4 : analyse IA, plan de remédiation et références" width="90%">
+  <img src="docs/finding-detail.png" alt="Fiche vsftpd 2.3.4 : score, vraisemblance, impact, plan de remédiation" width="90%">
   <br><sub>Fiche « vsftpd 2.3.4 backdoor » du scan réel : P1, vraisemblance 5 × impact 4.</sub>
 </p>
 

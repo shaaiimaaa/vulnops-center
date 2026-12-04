@@ -1,35 +1,36 @@
-/* VulnOps Center - dark dashboard theme (navy background, slate cards, Bootstrap-like accents).
+/* Vigie - light theme: white cards on a soft grey background, high-contrast text.
    Every page reads these CSS variables. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --primary: #0d6efd;        /* blue: buttons, links, active tab */
-  --primary-dark: #ffffff;   /* headings */
-  --accent: #0dcaf0;         /* cyan: risk score max, AI */
-  --ai: #0dcaf0;
+  --primary: #2563eb;        /* blue: buttons, links, active tab */
+  --primary-dark: #0f172a;   /* headings */
+  --accent: #2563eb;
+  --ai: #7c3aed;             /* AI-generated content */
 
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --surface-alt: #111827;
-  --hover: #2b3648;
-  --border: #334155;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --hover: #f1f5f9;
+  --border: #e2e8f0;
 
-  --text: #f1f5f9;
-  --text-2: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text: #0f172a;
+  --text-2: #334155;
+  --text-muted: #64748b;
 
-  --sev-critical: #dc3545;
-  --sev-high: #ffc107;
-  --sev-medium: #0dcaf0;
-  --sev-low: #198754;
-  --ok: #198754;
+  --sev-critical: #dc2626;
+  --sev-high: #ea580c;
+  --sev-medium: #ca8a04;
+  --sev-low: #2563eb;
+  --ok: #16a34a;
 
-  --radius: 16px;
-  --shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  --mono: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --mono: "JetBrains Mono", SFMono-Regular, Consolas, Menlo, monospace;
 
-  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   font-size: 15px;
+  line-height: 1.5;
   background: var(--bg);
   color: var(--text);
 }
@@ -53,12 +54,12 @@ a { color: var(--primary); }
 button, input, textarea, select { font: inherit; }
 
 input, select, textarea {
-  background: var(--surface-alt) !important;
+  background: var(--surface) !important;
   color: var(--text) !important;
   border: 1px solid var(--border) !important;
   border-radius: var(--radius);
 }
-input:focus, select:focus, textarea:focus { outline: 3px solid rgba(13, 110, 253, 0.35); border-color: var(--primary) !important; }
+input:focus, select:focus, textarea:focus { outline: 3px solid rgba(37, 99, 235, 0.18); border-color: var(--primary) !important; }
 
 button[type="submit"], .primary-button {
   background: var(--primary) !important;
@@ -68,19 +69,22 @@ button[type="submit"], .primary-button {
 }
 button[type="submit"]:disabled { opacity: 0.45; }
 
-/* Panels: rounded slate cards */
+/* Panels: white cards with a light border */
 .table-wrapper, .card, .panel {
   background: var(--surface) !important;
-  border: none !important;
+  border: 1px solid var(--border) !important;
   border-radius: var(--radius) !important;
   box-shadow: var(--shadow);
 }
 
 table { border-collapse: collapse; }
 table th {
-  color: #fff;
-  font-weight: 700;
-  background: #212529;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  background: var(--surface-alt);
 }
 table td { border-color: var(--border) !important; }
 tr:hover td { background: var(--hover); }
@@ -89,23 +93,24 @@ tr:hover td { background: var(--hover); }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 
 /* Shared look of the dashboard */
-.badge-sev { display: inline-block; padding: .3rem .55rem; border-radius: 6px; font-size: .8rem; font-weight: 700; color: #fff; background: #6c757d; }
-.badge-sev.critical { background: #dc3545; }
-.badge-sev.high { background: #fd7e14; }
-.badge-sev.medium { background: #ffc107; color: #111; }
-.badge-sev.low { background: #198754; }
-.btn { display: inline-flex; align-items: center; gap: .4rem; border: none; border-radius: 8px; padding: .55rem 1rem; font-weight: 500; cursor: pointer; text-decoration: none; color: #fff; }
-.btn-primary { background: #0d6efd; } .btn-primary:hover { background: #0b5ed7; }
-.btn-danger { background: #dc3545; } .btn-danger:hover { background: #bb2d3b; }
-.btn-outline-info { background: transparent; color: #0dcaf0; border: 1px solid #0dcaf0; }
-.btn-outline-info:hover { background: rgba(13, 202, 240, .1); }
-.risk-bar { position: relative; height: 26px; border-radius: 6px; background: #334155; overflow: hidden; min-width: 160px; }
-.risk-bar > i { position: absolute; inset: 0 auto 0 0; background: #dc3545; }
-.risk-bar > i.high { background: #fd7e14; } .risk-bar > i.medium { background: #ffc107; } .risk-bar > i.low { background: #198754; }
-.risk-bar > span { position: relative; display: block; text-align: center; line-height: 26px; font-size: .82rem; font-weight: 700; color: #fff; }
+.badge-sev { display: inline-block; padding: .2rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600;
+             color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; }
+.badge-sev.critical { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+.badge-sev.high { color: #c2410c; background: #fff7ed; border-color: #fed7aa; }
+.badge-sev.medium { color: #a16207; background: #fefce8; border-color: #fde68a; }
+.badge-sev.low { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid transparent; border-radius: 8px;
+       padding: .55rem 1rem; font-weight: 600; font-size: .9rem; cursor: pointer; text-decoration: none; color: #fff; }
+.btn-primary { background: #2563eb; } .btn-primary:hover { background: #1d4ed8; }
+.btn-danger { background: #fff; color: #334155; border-color: #cbd5e1; } .btn-danger:hover { background: #f8fafc; }
+.btn-outline-info { background: #fff; color: #2563eb; border-color: #bfdbfe; } .btn-outline-info:hover { background: #eff6ff; }
+.risk-bar { position: relative; height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; min-width: 120px; }
+.risk-bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: #dc2626; }
+.risk-bar > i.high { background: #ea580c; } .risk-bar > i.medium { background: #ca8a04; } .risk-bar > i.low { background: #2563eb; }
+.risk-bar > span { display: none; }
 
 @media print {
   app-command-bar, .no-print, footer { display: none !important; }

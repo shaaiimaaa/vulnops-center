@@ -25,40 +25,40 @@ interface ActionButton {
     <section class="ticket-panel">
       <header>
         <div>
-          <p class="eyebrow">Remediation ticket</p>
+          <p class="eyebrow">Ticket de remédiation</p>
           <h3 *ngIf="ticket">{{ ticket.ticketId }}
             <span class="status" [ngClass]="ticket.status">{{ statusLabel(ticket.status) }}</span>
-            <span class="flag overdue" *ngIf="ticket.overdue">Overdue</span>
-            <span class="flag escalated" *ngIf="ticket.escalated">Escalated</span>
+            <span class="flag overdue" *ngIf="ticket.overdue">En retard</span>
+            <span class="flag escalated" *ngIf="ticket.escalated">Escaladé</span>
           </h3>
-          <h3 *ngIf="!ticket && !loading">No ticket yet</h3>
+          <h3 *ngIf="!ticket && !loading">Aucun ticket pour le moment</h3>
         </div>
       </header>
 
-      <div class="loading" *ngIf="loading">Loading ticket...</div>
+      <div class="loading" *ngIf="loading">Chargement du ticket…</div>
 
       <div class="facts" *ngIf="ticket">
-        <div><span>Assigned to</span><strong>{{ ticket.assigneeName }}</strong></div>
-        <div><span>Due date</span><strong [class.late]="ticket.overdue">{{ ticket.dueDate | date:'d MMM y' }}</strong></div>
-        <div><span>Priority</span><strong>{{ ticket.priority || 'N/A' }}</strong></div>
-        <div><span>Assigned</span><strong>{{ ticket.assignedAt | date:'d MMM y, HH:mm' }}</strong></div>
-        <div><span>Rejections</span><strong>{{ ticket.rejectionCount }}</strong></div>
-        <div><span>DefectDojo</span><strong>{{ ticket.findingMitigated ? 'Mitigated' : 'Open' }}</strong></div>
+        <div><span>Assigné à</span><strong>{{ ticket.assigneeName }}</strong></div>
+        <div><span>Échéance</span><strong [class.late]="ticket.overdue">{{ ticket.dueDate | date:'d MMM y' }}</strong></div>
+        <div><span>Priorité</span><strong>{{ ticket.priority || 'N/A' }}</strong></div>
+        <div><span>Assigné le</span><strong>{{ ticket.assignedAt | date:'d MMM y, HH:mm' }}</strong></div>
+        <div><span>Rejets</span><strong>{{ ticket.rejectionCount }}</strong></div>
+        <div><span>DefectDojo</span><strong>{{ ticket.findingMitigated ? 'Corrigé' : 'Ouvert' }}</strong></div>
       </div>
 
       <div class="escalation" *ngIf="ticket?.escalation as e">
-        <strong>{{ ticket?.escalated ? 'Escalated to ' + (e.toName || 'the manager') : 'Escalation handled' }}</strong>
+        <strong>{{ ticket?.escalated ? 'Escaladé à ' + (e.toName || 'le responsable') : 'Escalade traitée' }}</strong>
         <span>{{ e.reason }}</span>
         <span class="muted" *ngIf="e.acknowledgedAt">Acknowledged {{ e.acknowledgedAt | date:'d MMM y, HH:mm' }}</span>
       </div>
 
       <div class="resolution" *ngIf="ticket?.resolution">
-        <span class="muted">Fix described by the technician</span>
+        <span class="muted">Correctif décrit par le technicien</span>
         <p>{{ ticket?.resolution }}</p>
       </div>
 
       <div class="actor-warning" *ngIf="!user">
-        Choose who you are acting as in the top bar to work on this ticket.
+        Choisissez votre rôle dans la barre du haut pour agir sur ce ticket.
       </div>
 
       <div class="actions" *ngIf="user && available().length">
@@ -72,11 +72,11 @@ interface ActionButton {
           <div class="row" *ngIf="selected.key === 'assign' || selected.key === 'reassign'">
             <label>Technician
               <select name="assignee" [(ngModel)]="assignee" required>
-                <option value="" disabled>Choose...</option>
+                <option value="" disabled>Choisir…</option>
                 <option *ngFor="let m of technicians()" [value]="m.id">{{ m.name }}</option>
               </select>
             </label>
-            <label>Due date <small>(empty = SLA of the priority)</small>
+            <label>Échéance <small>(vide = SLA de la priorité)</small>
               <input type="date" name="dueDate" [(ngModel)]="dueDate" />
             </label>
           </div>
@@ -85,7 +85,7 @@ interface ActionButton {
           </label>
           <div class="form-actions">
             <button type="submit" [disabled]="busy">{{ busy ? 'Saving...' : 'Confirm: ' + selected.label }}</button>
-            <button type="button" class="link" (click)="selected = null">Cancel</button>
+            <button type="button" class="link" (click)="selected = null">Annuler</button>
           </div>
         </form>
       </div>
@@ -199,7 +199,7 @@ export class TicketPanelComponent implements OnInit, OnChanges, OnDestroy {
         this.loading = false;
       },
       error: (e) => {
-        this.error = e?.error?.message || 'Could not load the ticket.';
+        this.error = e?.error?.message || 'Impossible de charger le ticket.';
         this.loading = false;
       },
     });
@@ -226,18 +226,18 @@ export class TicketPanelComponent implements OnInit, OnChanges, OnDestroy {
     const lead = u.role === 'supervisor' || u.role === 'manager';
     const list: ActionButton[] = [];
     if (!t || t.status === 'CLOSED') {
-      if (lead) list.push({ key: 'assign', label: t ? 'Reopen and assign' : 'Assign to a technician', style: 'primary', needsComment: false, commentLabel: 'Instructions (optional)' });
+      if (lead) list.push({ key: 'assign', label: t ? 'Rouvrir et assigner' : 'Assigner à un technicien', style: 'primary', needsComment: false, commentLabel: 'Instructions (facultatif)' });
       return list;
     }
     const mine = t.assignee === u.id;
-    if (mine && ['ASSIGNED', 'REOPENED'].includes(t.status)) list.push({ key: 'start', label: 'Start work', style: 'primary', needsComment: false, commentLabel: 'Comment (optional)' });
-    if (mine && ['ASSIGNED', 'IN_PROGRESS', 'REOPENED'].includes(t.status)) list.push({ key: 'resolve', label: 'Mark as fixed', style: 'primary', needsComment: true, commentLabel: 'What did you change? (required)' });
+    if (mine && ['ASSIGNED', 'REOPENED'].includes(t.status)) list.push({ key: 'start', label: 'Commencer', style: 'primary', needsComment: false, commentLabel: 'Commentaire (facultatif)' });
+    if (mine && ['ASSIGNED', 'IN_PROGRESS', 'REOPENED'].includes(t.status)) list.push({ key: 'resolve', label: 'Marquer comme corrigé', style: 'primary', needsComment: true, commentLabel: 'Qu’avez-vous modifié ? (obligatoire)' });
     if (lead && t.status === 'RESOLVED' && !mine) {
-      list.push({ key: 'verify', label: 'Verify and close', style: 'primary', needsComment: false, commentLabel: 'How was it checked? (e.g. rescan clean)' });
+      list.push({ key: 'verify', label: 'Vérifier et clôturer', style: 'primary', needsComment: false, commentLabel: 'Comment l’avez-vous vérifié ? (ex. nouveau scan propre)' });
       list.push({ key: 'reject', label: 'Reject: not fixed', style: 'danger', needsComment: true, commentLabel: 'Why is it not fixed? (required, sent to the manager)' });
     }
-    if (u.role === 'manager' && t.escalated) list.push({ key: 'acknowledge', label: 'Handle escalation', style: 'default', needsComment: true, commentLabel: 'Decision taken (required)' });
-    if (lead && t.status !== 'RESOLVED') list.push({ key: 'reassign', label: 'Reassign', style: 'default', needsComment: false, commentLabel: 'Reason (optional)' });
+    if (u.role === 'manager' && t.escalated) list.push({ key: 'acknowledge', label: 'Traiter l’escalade', style: 'default', needsComment: true, commentLabel: 'Décision prise (obligatoire)' });
+    if (lead && t.status !== 'RESOLVED') list.push({ key: 'reassign', label: 'Réassigner', style: 'default', needsComment: false, commentLabel: 'Motif (facultatif)' });
     return list;
   }
 
@@ -267,7 +267,7 @@ export class TicketPanelComponent implements OnInit, OnChanges, OnDestroy {
         this.busy = false;
       },
       error: (e) => {
-        this.error = e?.error?.message || 'The action failed.';
+        this.error = e?.error?.message || 'L’action a échoué.';
         this.busy = false;
       },
     });

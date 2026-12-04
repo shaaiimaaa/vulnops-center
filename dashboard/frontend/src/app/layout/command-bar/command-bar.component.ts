@@ -9,50 +9,64 @@ import { ROLE_LABEL, TeamMember } from '../../core/models/ticket.model';
 import { DashboardApiService } from '../../core/services/dashboard-api.service';
 import { SessionService } from '../../core/services/session.service';
 
-/** Dashboard header: shield + title, then a row of navigation links. */
+/** Top bar: Vigie brand, navigation, lab target with an overall health dot, actor, refresh. */
 @Component({
   selector: 'app-command-bar',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, RouterLinkActive],
   template: `
     <header class="head">
-      <div class="title-row">
-        <a class="brand" routerLink="/overview">
-          <svg viewBox="0 0 16 16" width="34" height="34" fill="currentColor" aria-hidden="true">
-            <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/>
-            <path d="M9.5 6.5a1.5 1.5 0 0 1-1 1.415l.385 1.99a.5.5 0 0 1-.491.595h-.788a.5.5 0 0 1-.49-.595l.384-1.99a1.5 1.5 0 1 1 2-1.415"/>
-          </svg>
-          <span>VulnOps Center Security Dashboard</span>
+      <div class="inner">
+        <a class="brand" routerLink="/overview" aria-label="Vigie, accueil">
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </span>
+          <span class="name">Vigie</span>
+          <span class="tagline">Pilotage des vulnérabilités</span>
         </a>
+
+        <nav class="nav no-print" aria-label="Navigation">
+          <a *ngFor="let t of tabs" [routerLink]="t.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: t.path === '/overview' }">{{ t.label }}</a>
+        </nav>
+
         <div class="tools no-print">
-          <span class="target" title="Lab target">🎯 {{ target.name }} · <b>{{ target.ip }}</b></span>
-          <span class="dot" *ngFor="let s of services()" [ngClass]="s.status" [title]="s.label + ': ' + s.status"></span>
-          <select [ngModel]="session.user?.id || ''" (ngModelChange)="choose($event)" title="Lab only: who you act as in the ticket workflow">
-            <option value="">Viewer</option>
+          <span class="target" title="Machine cible du laboratoire">
+            <i class="dot" [ngClass]="overall()"></i>{{ target.name }} <b>{{ target.ip }}</b>
+          </span>
+          <select [ngModel]="session.user?.id || ''" (ngModelChange)="choose($event)" title="Laboratoire : rôle utilisé dans le suivi des tickets">
+            <option value="">Lecture seule</option>
             <option *ngFor="let m of team" [value]="m.id">{{ m.name }} · {{ roleLabel(m) }}</option>
           </select>
-          <button type="button" class="btn btn-primary" (click)="refresh.emit()">↻ Actualiser</button>
+          <button type="button" class="refresh" (click)="refresh.emit()" title="Actualiser les données">↻</button>
         </div>
       </div>
-      <nav class="nav no-print" aria-label="Navigation">
-        <a *ngFor="let t of tabs" [routerLink]="t.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: t.path === '/overview' }">{{ t.label }}</a>
-      </nav>
     </header>
   `,
   styles: [`
-    .head { background: #111827; border-bottom: 1px solid #1f2937; padding: 1.1rem 2rem 0; }
-    .title-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: .7rem; color: #fff; text-decoration: none; font-size: 1.75rem; font-weight: 700; }
-    .tools { display: flex; align-items: center; gap: .7rem; }
-    .target { font-size: .85rem; color: var(--text-2); }
-    .target b { color: var(--accent); }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #6c757d; }
-    .dot.online { background: #198754; } .dot.degraded { background: #ffc107; } .dot.offline { background: #dc3545; }
-    select { padding: .45rem .6rem; border-radius: 8px; max-width: 210px; font-size: .85rem; }
-    .nav { display: flex; gap: .25rem; margin-top: .9rem; overflow-x: auto; }
-    .nav a { padding: .6rem 1rem; color: var(--text-muted); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
-    .nav a:hover { color: #fff; }
-    .nav a.active { color: #fff; border-bottom-color: #0d6efd; font-weight: 600; }
+    :host { position: sticky; top: 0; z-index: 20; display: block; }
+    .head { background: #fff; border-bottom: 1px solid var(--border); }
+    .inner { display: flex; align-items: center; gap: 1.2rem; height: 64px; padding: 0 2rem; max-width: 1440px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--text); white-space: nowrap; }
+    .logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #2563eb; color: #fff; }
+    .name { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+    .tagline { font-size: .8rem; color: var(--text-muted); padding-left: .6rem; border-left: 1px solid var(--border); }
+    .nav { display: flex; gap: .2rem; flex: 1; overflow-x: auto; height: 100%; }
+    .nav a { display: flex; align-items: center; padding: 0 .6rem; color: var(--text-muted); text-decoration: none; font-weight: 500;
+             font-size: .92rem; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .nav a:hover { color: var(--text); }
+    .nav a.active { color: #2563eb; border-bottom-color: #2563eb; }
+    .tools { display: flex; align-items: center; gap: .6rem; }
+    .target { display: flex; align-items: center; gap: .4rem; font-size: .82rem; color: var(--text-2); white-space: nowrap; }
+    .target b { font-family: var(--mono); font-weight: 500; color: var(--text); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+    .dot.online { background: #16a34a; } .dot.degraded { background: #ca8a04; } .dot.offline { background: #dc2626; }
+    select { padding: .4rem .5rem; border-radius: 8px; max-width: 150px; font-size: .82rem; }
+    .refresh { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text-2); cursor: pointer; font-size: 1rem; }
+    .refresh:hover { background: var(--hover); }
+    @media (max-width: 1600px) { .tagline { display: none; } }
+    @media (max-width: 1300px) { .target { display: none; } }
   `],
 })
 export class CommandBarComponent implements OnInit {
@@ -64,13 +78,13 @@ export class CommandBarComponent implements OnInit {
   team: TeamMember[] = [];
 
   readonly tabs = [
-    { path: '/overview', label: 'Dashboard' },
-    { path: '/findings', label: 'Findings' },
+    { path: '/overview', label: 'Tableau de bord' },
+    { path: '/findings', label: 'Vulnérabilités' },
     { path: '/tickets', label: 'Tickets' },
-    { path: '/assets', label: 'Assets' },
+    { path: '/assets', label: 'Actifs' },
     { path: '/ai-analysis', label: 'Analyse IA' },
     { path: '/scans', label: 'Scans' },
-    { path: '/analytics', label: 'Analytics' },
+    { path: '/analytics', label: 'Statistiques' },
     { path: '/reports', label: 'Rapports' },
     { path: '/settings', label: 'Paramètres' },
   ];
@@ -79,6 +93,13 @@ export class CommandBarComponent implements OnInit {
 
   ngOnInit(): void {
     this.api.team().subscribe({ next: (r) => (this.team = r.team), error: () => (this.team = []) });
+  }
+
+  /** One status dot for the whole stack: worst service status wins. */
+  overall(): string {
+    const st = this.services().map((s) => s.status);
+    if (!st.length) return 'unknown';
+    return st.includes('offline') ? 'offline' : st.includes('degraded') ? 'degraded' : st.every((x) => x === 'online') ? 'online' : 'unknown';
   }
 
   services(): { label: string; status: string }[] {

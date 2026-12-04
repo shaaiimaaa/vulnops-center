@@ -1,201 +1,212 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable, catchError, map, of } from 'rxjs';
 
+import { environment } from '../../../environments/environment';
 import { DashboardOverview } from '../../core/models/dashboard-metrics.model';
 import { Finding } from '../../core/models/finding.model';
 import { DashboardApiService } from '../../core/services/dashboard-api.service';
 import { DashboardRefreshService } from '../../core/services/dashboard-refresh.service';
 import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state.component';
 
-interface Row { id: number; title: string; severity: string; score: number; estimated: boolean; priority: string | null; }
+interface Row {
+  id: number; name: string; location: string; severity: string;
+  score: number; estimated: boolean; priority: string;
+}
 
 const SEVERITIES = ['Critical', 'High', 'Medium', 'Low', 'Info'];
-// Bar colours of the "Répartition des vulnérabilités" chart (one per severity).
-const BAR_COLORS: Record<string, string> = { Critical: '#636efa', High: '#ef553b', Medium: '#00cc96', Low: '#ab63fa', Info: '#ffa15a' };
-// Score used only when a finding has no AI analysis yet (shown as "estimé").
+const SEVERITY_FR: Record<string, string> = { Critical: 'Critique', High: 'Élevée', Medium: 'Moyenne', Low: 'Faible', Info: 'Info' };
+// Used only when a finding has no AI analysis yet (marked "estimé").
 const FALLBACK_SCORE: Record<string, number> = { Critical: 9.5, High: 7.5, Medium: 5.0, Low: 2.5, Info: 0 };
 
-/** Home dashboard: filters, four counters, severity chart and the prioritised list of findings. */
+/** Home page: key figures, breakdown by severity and the prioritised list of open vulnerabilities. */
 @Component({
   selector: 'app-overview-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LoadingStateComponent],
+  imports: [CommonModule, FormsModule, RouterLink, DatePipe, LoadingStateComponent],
   template: `
-    <div class="filters no-print">
-      <input type="text" [(ngModel)]="search" placeholder="Recherche CVE ou vulnérabilité" (keyup.enter)="applyFilter()" />
-      <select [(ngModel)]="severity">
-        <option value="">Toutes</option>
-        <option *ngFor="let s of severities" [value]="s">{{ s }}</option>
-      </select>
-      <button type="button" class="btn btn-primary" (click)="applyFilter()">🔍 Filtrer</button>
-      <button type="button" class="btn btn-danger" (click)="exportPdf()">📄 Exporter PDF</button>
+    <div class="page-head">
+      <div>
+        <h1>Tableau de bord</h1>
+        <p class="sub">{{ target.name }} · <span class="mono">{{ target.ip }}</span>
+          <ng-container *ngIf="lastSync$ | async as t"> · mis à jour à {{ t | date:'HH:mm' }}</ng-container></p>
+      </div>
+      <button type="button" class="btn btn-danger no-print" (click)="print()">Exporter en PDF</button>
     </div>
 
     <ng-container *ngIf="overview$ | async as o; else loading">
-      <div class="cards">
-        <div class="stat"><strong>{{ o.totalFindings }}</strong><span>Total Findings</span></div>
-        <div class="stat"><strong class="red">{{ o.critical }}</strong><span>Critical</span></div>
-        <div class="stat"><strong class="yellow">{{ o.high }}</strong><span>High</span></div>
-        <div class="stat"><strong class="cyan">{{ o.kpis?.maxRiskScore ?? '—' }}</strong><span>Risk Score Max</span></div>
+      <div class="kpis">
+        <div class="kpi"><span class="label">Vulnérabilités</span><strong>{{ o.totalFindings }}</strong><span class="hint">détectées sur la cible</span></div>
+        <div class="kpi"><span class="label">Critiques</span><strong class="c-critical">{{ o.critical }}</strong><span class="hint">sévérité scanner</span></div>
+        <div class="kpi"><span class="label">Priorité P1</span><strong class="c-high">{{ o.kpis?.priorityCounts?.['P1'] ?? 0 }}</strong><span class="hint">à corriger sous 7 jours</span></div>
+        <div class="kpi"><span class="label">Risque maximal</span><strong>{{ o.kpis?.maxRiskScore ?? '—' }}<small> / 10</small></strong><span class="hint">score du moteur de risque</span></div>
       </div>
 
-      <section class="block">
-        <h2>📊 Statistiques des vulnérabilités</h2>
-        <div class="chart">
-          <p class="chart-title">Répartition des vulnérabilités</p>
-          <svg viewBox="0 0 1400 340" role="img" aria-label="Nombre de vulnérabilités par sévérité">
-            <g *ngFor="let t of ticks(o)">
-              <line x1="70" x2="1200" [attr.y1]="y(t, o)" [attr.y2]="y(t, o)" stroke="#2a2f3a" />
-              <text x="50" [attr.y]="y(t, o) + 4" text-anchor="end" class="tick">{{ t }}</text>
-            </g>
-            <g *ngFor="let b of bars(o); let i = index">
-              <rect [attr.x]="85 + i * 224" [attr.y]="y(b.value, o)" width="200" [attr.height]="300 - y(b.value, o)" [attr.fill]="b.color">
-                <title>{{ b.label }} : {{ b.value }}</title>
-              </rect>
-              <text [attr.x]="185 + i * 224" y="324" text-anchor="middle" class="tick">{{ b.label }}</text>
-            </g>
-            <text x="18" y="170" class="axis" transform="rotate(-90 18 170)" text-anchor="middle">count</text>
-            <text x="1225" y="40" class="legend-title">severity</text>
-            <g *ngFor="let b of bars(o); let i = index">
-              <rect x="1225" [attr.y]="54 + i * 22" width="12" height="12" [attr.fill]="b.color" />
-              <text x="1245" [attr.y]="65 + i * 22" class="legend">{{ b.label }}</text>
-            </g>
-          </svg>
+      <section class="card">
+        <h2>Répartition par sévérité</h2>
+        <div class="sev-grid">
+          <div class="sev" *ngFor="let s of severities(o)">
+            <span class="sev-name"><i [ngClass]="s.key"></i>{{ s.label }}</span>
+            <strong>{{ s.value }}</strong>
+            <span class="pct">{{ s.pct }} %</span>
+          </div>
         </div>
       </section>
     </ng-container>
 
-    <section class="block" *ngIf="rows$ | async as rows">
-      <h2>☰ Liste des Findings</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>ID</th><th>Vulnérabilité</th><th>Severity</th><th>Risk Score</th><th class="no-print"></th></tr></thead>
-          <tbody>
-            <tr *ngFor="let r of filtered(rows)">
-              <td class="id">{{ r.id }}</td>
-              <td>{{ r.title }}</td>
-              <td><span class="badge-sev" [ngClass]="r.severity.toLowerCase()">{{ r.severity }}</span></td>
-              <td>
-                <div class="risk-bar" [title]="r.estimated ? 'Pas encore analysé par le moteur IA : estimé depuis la sévérité' : 'Priorité ' + r.priority">
-                  <i [ngClass]="level(r.score)" [style.width.%]="r.score * 10"></i>
-                  <span>{{ r.score }} /10{{ r.estimated ? ' (estimé)' : '' }}</span>
-                </div>
-              </td>
-              <td class="no-print"><a class="btn btn-primary reco" [routerLink]="['/findings', r.id]">✨ Voir recommandation IA</a></td>
-            </tr>
-            <tr *ngIf="!filtered(rows).length"><td colspan="5" class="muted">Aucun finding ne correspond au filtre.</td></tr>
-          </tbody>
-        </table>
+    <section class="card" *ngIf="rows$ | async as rows">
+      <div class="list-head">
+        <h2>Vulnérabilités à traiter <span class="count">{{ filtered(rows).length }}</span></h2>
+        <div class="filters no-print">
+          <input type="search" [(ngModel)]="search" placeholder="Rechercher un nom, un CVE, un port…" />
+          <select [(ngModel)]="severity">
+            <option value="">Toutes les sévérités</option>
+            <option *ngFor="let s of sevKeys" [value]="s">{{ fr(s) }}</option>
+          </select>
+        </div>
       </div>
+
+      <table>
+        <thead>
+          <tr><th class="w-prio">Priorité</th><th>Vulnérabilité</th><th class="w-sev">Sévérité</th><th class="w-score">Score</th><th class="w-go no-print"></th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of filtered(rows)" [routerLink]="['/findings', r.id]">
+            <td><span class="prio" [ngClass]="r.priority.toLowerCase()">{{ r.priority }}</span></td>
+            <td>
+              <div class="name">{{ r.name }}</div>
+              <div class="loc mono" *ngIf="r.location">{{ r.location }}</div>
+            </td>
+            <td><span class="badge-sev" [ngClass]="r.severity.toLowerCase()">{{ fr(r.severity) }}</span></td>
+            <td>
+              <div class="score"><b>{{ r.score }}</b><span *ngIf="r.estimated" class="est" title="Pas encore analysé : estimé depuis la sévérité">estimé</span></div>
+              <div class="risk-bar"><i [ngClass]="level(r.score)" [style.width.%]="r.score * 10"></i></div>
+            </td>
+            <td class="go no-print">Voir l'analyse →</td>
+          </tr>
+          <tr *ngIf="!filtered(rows).length"><td colspan="5" class="empty">Aucune vulnérabilité ne correspond à la recherche.</td></tr>
+        </tbody>
+      </table>
     </section>
 
-    <ng-template #loading><app-loading-state message="Chargement du tableau de bord..."></app-loading-state></ng-template>
+    <ng-template #loading><app-loading-state message="Chargement du tableau de bord…"></app-loading-state></ng-template>
   `,
   styles: [`
-    .filters { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto; gap: .9rem; margin-bottom: 1.6rem; }
-    .filters input, .filters select { padding: .6rem .9rem; border-radius: 8px; background: #1e293b !important; }
-    .filters .btn { justify-content: center; min-width: 170px; }
-    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.8rem; margin-bottom: 2rem; }
-    .stat { background: var(--surface); border-radius: 16px; padding: 1.8rem 2rem; box-shadow: var(--shadow); }
-    .stat strong { display: block; font-size: 2.3rem; line-height: 1.1; color: #fff; }
-    .stat span { display: block; margin-top: .6rem; font-size: 1.15rem; color: #fff; }
-    .red { color: #dc3545 !important; } .yellow { color: #ffc107 !important; } .cyan { color: #0dcaf0 !important; }
-    .block { background: var(--surface); border-radius: 18px; padding: 1.6rem 1.6rem 1.4rem; margin-bottom: 2rem; box-shadow: var(--shadow); }
-    .block h2 { font-size: 1.6rem; margin: 0 0 1.2rem; }
-    .chart { background: #111; padding: 1rem 1rem .5rem; }
-    .chart-title { color: #fff; font-size: 1.25rem; margin: .5rem 0 0 5rem; }
-    .chart svg { width: 100%; height: auto; display: block; font-family: "Segoe UI", system-ui, sans-serif; }
-    .tick { fill: #ccc; font-size: 13px; } .axis { fill: #ccc; font-size: 15px; }
-    .legend-title { fill: #fff; font-size: 15px; } .legend { fill: #fff; font-size: 14px; }
-    .table-wrap { overflow-x: auto; border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; background: #212529; }
-    th, td { padding: 1.05rem .7rem; text-align: left; border-bottom: 1px solid #3a3f45 !important; color: #fff; }
-    th { font-size: 1.05rem; }
-    td.id { font-weight: 700; }
-    tr:hover td { background: #2c3034; }
-    .reco { justify-content: center; text-align: center; width: 190px; white-space: normal; line-height: 1.3; }
-    .muted { color: var(--text-muted); }
-    @media (max-width: 1000px) { .cards, .filters { grid-template-columns: 1fr 1fr; } }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.6rem; margin: 0; }
+    .sub { margin: .25rem 0 0; color: var(--text-muted); }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; display: grid; gap: .2rem; }
+    .kpi .label { font-size: .85rem; color: var(--text-muted); font-weight: 500; }
+    .kpi strong { font-size: 2rem; font-weight: 700; line-height: 1.2; color: var(--text); }
+    .kpi strong small { font-size: .95rem; color: var(--text-muted); font-weight: 500; }
+    .kpi .hint { font-size: .78rem; color: var(--text-muted); }
+    .c-critical { color: #dc2626 !important; } .c-high { color: #ea580c !important; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+    .card h2 { font-size: 1.05rem; margin: 0 0 1rem; }
+    .sev-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .sev { display: grid; gap: .1rem; padding: 0 1.25rem; border-left: 1px solid var(--border); }
+    .sev:first-child { border-left: none; padding-left: 0; }
+    .sev-name { display: flex; align-items: center; gap: .45rem; font-size: .85rem; color: var(--text-2); }
+    .sev-name i { width: 9px; height: 9px; border-radius: 50%; }
+    i.critical { background: #dc2626; } i.high { background: #ea580c; } i.medium { background: #ca8a04; } i.low { background: #2563eb; } i.info { background: #94a3b8; }
+    .sev strong { font-size: 1.6rem; }
+    .pct { font-size: .8rem; color: var(--text-muted); }
+    .list-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .list-head h2 { margin: 0; display: flex; align-items: center; gap: .5rem; }
+    .count { font-size: .8rem; font-weight: 600; color: var(--text-2); background: var(--hover); border-radius: 999px; padding: .1rem .55rem; }
+    .filters { display: flex; gap: .6rem; }
+    .filters input { width: 300px; padding: .5rem .75rem; }
+    .filters select { padding: .5rem .6rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--border); }
+    td { padding: .85rem .75rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover td { background: var(--surface-alt); }
+    .w-prio { width: 90px; } .w-sev { width: 120px; } .w-score { width: 170px; } .w-go { width: 130px; }
+    .prio { display: inline-block; min-width: 2.4rem; text-align: center; font-size: .78rem; font-weight: 700; padding: .2rem .45rem; border-radius: 6px; }
+    .prio.p1 { background: #dc2626; color: #fff; } .prio.p2 { background: #ffedd5; color: #c2410c; }
+    .prio.p3 { background: #fef9c3; color: #a16207; } .prio.p4 { background: #f1f5f9; color: #475569; }
+    .name { font-weight: 600; color: var(--text); }
+    .loc { font-size: .8rem; color: var(--text-muted); margin-top: .15rem; }
+    .score { display: flex; align-items: baseline; gap: .4rem; margin-bottom: .3rem; }
+    .score b { font-size: 1rem; }
+    .est { font-size: .72rem; color: #a16207; }
+    .go { color: #2563eb; font-weight: 600; font-size: .85rem; text-align: right; white-space: nowrap; }
+    .empty { text-align: center; color: var(--text-muted); padding: 2rem; }
+    @media (max-width: 1000px) {
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .sev-grid { grid-template-columns: repeat(3, 1fr); row-gap: 1rem; }
+      .filters input { width: 200px; }
+    }
   `],
 })
 export class OverviewPageComponent implements OnInit {
   overview$?: Observable<DashboardOverview>;
   rows$?: Observable<Row[]>;
-  readonly severities = SEVERITIES;
+  readonly lastSync$;
+  readonly target = environment.labTarget;
+  readonly sevKeys = SEVERITIES;
   search = '';
   severity = '';
-  private applied = { search: '', severity: '' };
 
-  constructor(private readonly api: DashboardApiService, private readonly refresh: DashboardRefreshService) {}
+  constructor(private readonly api: DashboardApiService, private readonly refresh: DashboardRefreshService) {
+    this.lastSync$ = this.refresh.lastSynchronized$;
+  }
 
   ngOnInit(): void {
     this.overview$ = this.refresh.poll('overview', () => this.api.overview());
-    this.rows$ = this.refresh
-      .poll('overview-findings', () => this.api.findings(500, 0))
-      .pipe(
-        map((r) => (r.results || r.items || []).filter((f) => f.active !== false).map((f) => this.toRow(f)).sort((a, b) => b.score - a.score || b.id - a.id)),
-        catchError(() => of([] as Row[])),
-      );
+    const order: Record<string, number> = { P1: 0, P2: 1, P3: 2, P4: 3 };
+    this.rows$ = this.refresh.poll('overview-findings', () => this.api.findings(500, 0)).pipe(
+      map((r) => (r.results || r.items || [])
+        .filter((f) => f.active !== false)
+        .map((f) => this.toRow(f))
+        .sort((a, b) => order[a.priority] - order[b.priority] || b.score - a.score || b.id - a.id)),
+      catchError(() => of([] as Row[])),
+    );
   }
 
-  applyFilter(): void {
-    this.applied = { search: this.search.trim().toLowerCase(), severity: this.severity };
+  fr(severity: string): string {
+    return SEVERITY_FR[severity] || severity;
   }
 
   filtered(rows: Row[]): Row[] {
-    const { search, severity } = this.applied;
-    return rows.filter((r) => (!severity || r.severity === severity) && (!search || r.title.toLowerCase().includes(search)));
+    const q = this.search.trim().toLowerCase();
+    return rows.filter((r) => (!this.severity || r.severity === this.severity)
+      && (!q || `${r.name} ${r.location}`.toLowerCase().includes(q)));
   }
 
-  exportPdf(): void {
-    window.print();  // the print stylesheet hides the navigation and buttons: "Save as PDF" in the dialog
-  }
-
-  bars(o: DashboardOverview): { label: string; value: number; color: string }[] {
+  severities(o: DashboardOverview): { key: string; label: string; value: number; pct: number }[] {
     const v: Record<string, number> = { Critical: o.critical, High: o.high, Medium: o.medium, Low: o.low, Info: o.info };
-    return SEVERITIES.map((s) => ({ label: s, value: v[s] || 0, color: BAR_COLORS[s] }));
-  }
-
-  private top(o: DashboardOverview): number {
-    const max = Math.max(1, ...this.bars(o).map((b) => b.value));
-    const step = this.step(max);
-    return Math.ceil(max / step) * step;
-  }
-
-  private step(max: number): number {
-    return max <= 10 ? 2 : max <= 25 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
-  }
-
-  ticks(o: DashboardOverview): number[] {
-    const top = this.top(o);
-    const step = this.step(top);
-    const out: number[] = [];
-    for (let t = 0; t <= top; t += step) out.push(t);
-    return out;
-  }
-
-  /** Chart y coordinate: plot area from y=20 (top value) to y=300 (zero). */
-  y(value: number, o: DashboardOverview): number {
-    return 300 - (value / this.top(o)) * 280;
+    const total = SEVERITIES.reduce((sum, s) => sum + (v[s] || 0), 0) || 1;
+    return SEVERITIES.map((s) => ({ key: s.toLowerCase(), label: this.fr(s), value: v[s] || 0, pct: Math.round(((v[s] || 0) / total) * 100) }));
   }
 
   level(score: number): string {
     return score >= 7 ? 'critical' : score >= 5 ? 'high' : score >= 3 ? 'medium' : 'low';
   }
 
+  print(): void {
+    window.print();  // the print stylesheet hides navigation and buttons: choose "Save as PDF"
+  }
+
   private toRow(f: Finding): Row {
+    // OpenVAS titles look like "Name_192.168.47.129_21/tcp": show the name and the location separately.
+    const m = (f.title || '').match(/^(.*)_(\d{1,3}(?:\.\d{1,3}){3})_(.+)$/);
     const ai = f.aiAnalysis;
     const hasAi = !!ai?.available && typeof ai.aiRiskScore === 'number';
+    const score = hasAi ? (ai!.aiRiskScore as number) : FALLBACK_SCORE[f.severity] ?? 0;
+    const fallbackPrio = score >= 8.5 ? 'P1' : score >= 7 ? 'P2' : score >= 4 ? 'P3' : 'P4';
     return {
       id: f.id,
-      title: f.title,
+      name: m ? m[1] : f.title,
+      location: m ? `${m[2]} · ${m[3]}` : (f.asset?.host ? `${f.asset.host}${f.asset.port ? ' · ' + f.asset.port : ''}` : ''),
       severity: f.severity || 'Info',
-      score: hasAi ? (ai!.aiRiskScore as number) : FALLBACK_SCORE[f.severity] ?? 0,
+      score,
       estimated: !hasAi,
-      priority: ai?.priority || null,
+      priority: (hasAi && ai?.priority) || fallbackPrio,
     };
   }
 }

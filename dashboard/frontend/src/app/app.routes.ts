@@ -13,14 +13,14 @@ import { SettingsPageComponent } from './features/settings/settings-page.compone
 
 export const routes: Routes = [
   { path: '', redirectTo: '/overview', pathMatch: 'full' },
-  { path: 'overview', component: OverviewPageComponent, data: { title: 'Overview' } },
-  { path: 'findings', component: FindingsPageComponent, data: { title: 'Findings' } },
-  { path: 'findings/:id', component: FindingDetailsPageComponent, data: { title: 'Finding details' } },
-  { path: 'tickets', component: TicketsPageComponent, data: { title: 'Remediation tickets' } },
+  { path: 'overview', component: OverviewPageComponent, data: { title: 'Tableau de bord' } },
+  { path: 'findings', component: FindingsPageComponent, data: { title: 'Vulnérabilités' } },
+  { path: 'findings/:id', component: FindingDetailsPageComponent, data: { title: 'Détail' } },
+  { path: 'tickets', component: TicketsPageComponent, data: { title: 'Tickets de remédiation' } },
   { path: 'scans', component: ScansPageComponent, data: { title: 'Scans' } },
-  { path: 'ai-analysis', component: AiAnalysisPageComponent, data: { title: 'AI Security' } },
-  { path: 'assets', component: AssetsPageComponent, data: { title: 'Assets' } },
-  { path: 'analytics', component: AnalyticsPageComponent, data: { title: 'Analytics' } },
-  { path: 'reports', component: ReportsPageComponent, data: { title: 'Reports' } },
-  { path: 'settings', component: SettingsPageComponent, data: { title: 'Settings' } },
+  { path: 'ai-analysis', component: AiAnalysisPageComponent, data: { title: 'Analyse IA' } },
+  { path: 'assets', component: AssetsPageComponent, data: { title: 'Actifs' } },
+  { path: 'analytics', component: AnalyticsPageComponent, data: { title: 'Statistiques' } },
+  { path: 'reports', component: ReportsPageComponent, data: { title: 'Rapports' } },
+  { path: 'settings', component: SettingsPageComponent, data: { title: 'Paramètres' } },
 ];

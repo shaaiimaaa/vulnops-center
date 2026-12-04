@@ -16,22 +16,22 @@ import { CommandBarComponent } from '../command-bar/command-bar.component';
   template: `
     <app-command-bar [health]="health$ | async" [pageTitle]="pageTitle" (refresh)="onRefresh()"></app-command-bar>
     <main class="stage">
-      <h1 class="page-title" *ngIf="pageTitle !== 'Overview' && pageTitle !== 'Finding details'">{{ pageTitle }}</h1>
+      <h1 class="page-title" *ngIf="pageTitle !== 'Tableau de bord' && pageTitle !== 'Détail'">{{ pageTitle }}</h1>
       <router-outlet></router-outlet>
     </main>
-    <footer class="foot">VulnOps Center · usage en laboratoire uniquement</footer>
+    <footer class="foot">Vigie · plateforme de pilotage des vulnérabilités · usage en laboratoire uniquement</footer>
   `,
   styles: [
     `
       :host { display: flex; flex-direction: column; min-height: 100vh; }
-      .stage { flex: 1; width: 100%; padding: 1.5rem 2rem 2rem; }
-      .page-title { font-size: 1.35rem; margin: 0 0 1rem; }
+      .stage { flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; padding: 2rem; }
+      .page-title { font-size: 1.5rem; margin: 0 0 1.25rem; }
       .foot { text-align: center; font-size: .75rem; color: var(--text-muted); padding: .75rem; border-top: 1px solid var(--border); }
     `,
   ],
 })
 export class MainLayoutComponent implements OnInit {
-  pageTitle = 'Overview';
+  pageTitle = 'Tableau de bord';
   health$?: Observable<SystemHealth>;
 
   constructor(
@@ -56,8 +56,8 @@ export class MainLayoutComponent implements OnInit {
   private updateTitle(): void {
     let child = this.route.firstChild;
     while (child?.firstChild) child = child.firstChild;
-    this.pageTitle = child?.snapshot.data?.['title'] || 'Overview';
-    this.title.setTitle(`${this.pageTitle} · VulnOps Center`);
+    this.pageTitle = child?.snapshot.data?.['title'] || 'Tableau de bord';
+    this.title.setTitle(`${this.pageTitle} · Vigie`);
   }
 
   onRefresh(): void {
