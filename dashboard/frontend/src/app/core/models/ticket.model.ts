@@ -65,15 +65,15 @@ export interface TicketActionRequest {
 }
 
 export const TICKET_STATUS_LABEL: Record<TicketStatus, string> = {
-  ASSIGNED: 'Assigned',
-  IN_PROGRESS: 'In progress',
-  RESOLVED: 'Fixed, to verify',
-  REOPENED: 'Rejected, reopened',
-  CLOSED: 'Verified, closed',
+  ASSIGNED: 'Assigné',
+  IN_PROGRESS: 'En cours',
+  RESOLVED: 'Corrigé, à vérifier',
+  REOPENED: 'Rejeté, rouvert',
+  CLOSED: 'Vérifié, clôturé',
 };
 
 export const ROLE_LABEL: Record<TeamRole, string> = {
-  technician: 'Technician',
-  supervisor: 'Supervisor',
-  manager: 'Manager',
+  technician: 'Technicien',
+  supervisor: 'Superviseur',
+  manager: 'Responsable',
 };

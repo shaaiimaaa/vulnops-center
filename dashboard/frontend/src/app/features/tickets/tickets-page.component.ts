@@ -19,17 +19,17 @@ interface ViewTab {
   imports: [CommonModule, RouterLink, DatePipe],
   template: `
     <div class="subline">
-      <span>Who fixes which vulnerability, by when, and who checked it. Every action is saved as a note in DefectDojo.</span>
-      <span *ngIf="user">Acting as <strong>{{ user.name }}</strong></span>
+      <span>Qui corrige quelle vulnérabilité, pour quand, et qui l’a vérifiée. Chaque action est enregistrée comme note dans DefectDojo.</span>
+      <span *ngIf="user">Vous agissez en tant que <strong>{{ user.name }}</strong></span>
     </div>
 
     <div class="cards" *ngIf="summary">
-      <div class="card"><span>Open tickets</span><strong>{{ summary.open }}</strong></div>
-      <div class="card"><span>In progress</span><strong>{{ summary.byStatus.IN_PROGRESS || 0 }}</strong></div>
-      <div class="card warn"><span>To verify</span><strong>{{ summary.byStatus.RESOLVED || 0 }}</strong></div>
-      <div class="card danger"><span>Overdue</span><strong>{{ summary.overdue }}</strong></div>
-      <div class="card danger"><span>Escalated</span><strong>{{ summary.escalated }}</strong></div>
-      <div class="card ok"><span>Verified and closed</span><strong>{{ summary.byStatus.CLOSED || 0 }}</strong></div>
+      <div class="card"><span>Tickets ouverts</span><strong>{{ summary.open }}</strong></div>
+      <div class="card"><span>En cours</span><strong>{{ summary.byStatus.IN_PROGRESS || 0 }}</strong></div>
+      <div class="card warn"><span>À vérifier</span><strong>{{ summary.byStatus.RESOLVED || 0 }}</strong></div>
+      <div class="card danger"><span>En retard</span><strong>{{ summary.overdue }}</strong></div>
+      <div class="card danger"><span>Escaladés</span><strong>{{ summary.escalated }}</strong></div>
+      <div class="card ok"><span>Vérifiés et clôturés</span><strong>{{ summary.byStatus.CLOSED || 0 }}</strong></div>
     </div>
 
     <nav class="tabs">
@@ -41,11 +41,11 @@ interface ViewTab {
     <div class="panel">
       <div class="empty" *ngIf="!loading && !error && !rows.length">{{ emptyText() }}</div>
       <div class="empty error" *ngIf="error">{{ error }}</div>
-      <div class="empty" *ngIf="loading">Loading tickets...</div>
+      <div class="empty" *ngIf="loading">Chargement des tickets…</div>
 
       <table *ngIf="rows.length">
         <thead>
-          <tr><th>Ticket</th><th>Vulnerability</th><th>Asset</th><th>Priority</th><th>Assigned to</th><th>Status</th><th>Due date</th><th>Last update</th></tr>
+          <tr><th>Ticket</th><th>Vulnérabilité</th><th>Actif</th><th>Priorité</th><th>Assigné à</th><th>Statut</th><th>Échéance</th><th>Mise à jour</th></tr>
         </thead>
         <tbody>
           <tr *ngFor="let t of rows" (click)="open(t)" class="clickable" [class.overdue]="t.overdue">
@@ -56,9 +56,9 @@ interface ViewTab {
             <td>{{ t.assigneeName }}</td>
             <td>
               <span class="status" [ngClass]="t.status">{{ statusLabel(t.status) }}</span>
-              <span class="flag" *ngIf="t.escalated">Escalated</span>
+              <span class="flag" *ngIf="t.escalated">Escaladé</span>
             </td>
-            <td [class.late]="t.overdue">{{ t.dueDate | date:'d MMM y' }}<span *ngIf="t.overdue"> · overdue</span></td>
+            <td [class.late]="t.overdue">{{ t.dueDate | date:'d MMM y' }}<span *ngIf="t.overdue"> · en retard</span></td>
             <td class="muted">{{ t.updatedAt | date:'d MMM, HH:mm' }}</td>
           </tr>
         </tbody>
@@ -66,7 +66,7 @@ interface ViewTab {
     </div>
 
     <div class="panel workload" *ngIf="summary && workloadKeys().length">
-      <h3>Open tickets per technician</h3>
+      <h3>Tickets ouverts par technicien</h3>
       <div class="bar-row" *ngFor="let name of workloadKeys()">
         <span>{{ name }}</span>
         <div class="bar"><div [style.width.%]="barWidth(name)"></div></div>
@@ -113,11 +113,11 @@ interface ViewTab {
 })
 export class TicketsPageComponent implements OnInit, OnDestroy {
   readonly tabs: ViewTab[] = [
-    { key: 'mine', label: 'My tickets', hint: 'Open tickets assigned to the person you act as' },
-    { key: 'to-verify', label: 'To verify', hint: 'Fixed by a technician, waiting for the supervisor' },
-    { key: 'escalations', label: 'Escalations', hint: 'Rejected fixes and overdue tickets, for the manager' },
-    { key: 'open', label: 'All open', hint: 'Every ticket not closed yet' },
-    { key: 'closed', label: 'Closed', hint: 'Verified fixes' },
+    { key: 'mine', label: 'Mes tickets', hint: 'Tickets ouverts assignés à la personne choisie' },
+    { key: 'to-verify', label: 'À vérifier', hint: 'Corrigés par un technicien, en attente du superviseur' },
+    { key: 'escalations', label: 'Escalades', hint: 'Corrections rejetées et tickets en retard, pour le responsable' },
+    { key: 'open', label: 'Tous les ouverts', hint: 'Tous les tickets non clôturés' },
+    { key: 'closed', label: 'Clôturés', hint: 'Corrections vérifiées' },
   ];
 
   view = 'open';
@@ -162,7 +162,7 @@ export class TicketsPageComponent implements OnInit, OnDestroy {
         this.loading = false;
       },
       error: (e) => {
-        this.error = e?.error?.message || 'Could not load the tickets.';
+        this.error = e?.error?.message || 'Impossible de charger les tickets.';
         this.rows = [];
         this.loading = false;
       },
@@ -178,9 +178,9 @@ export class TicketsPageComponent implements OnInit, OnDestroy {
   }
 
   emptyText(): string {
-    if (this.view === 'mine' && !this.user) return 'Choose who you are acting as in the top bar to see your tickets.';
-    return ({ mine: 'No open ticket assigned to you.', 'to-verify': 'Nothing waiting for verification.', escalations: 'No escalation and no overdue ticket.',
-      open: 'No open ticket. Assign one from a finding page.', closed: 'No closed ticket yet.' } as Record<string, string>)[this.view] || 'No ticket.';
+    if (this.view === 'mine' && !this.user) return 'Choisissez votre rôle dans la barre du haut pour voir vos tickets.';
+    return ({ mine: 'Aucun ticket ouvert ne vous est assigné.', 'to-verify': 'Rien en attente de vérification.', escalations: 'Aucune escalade et aucun ticket en retard.',
+      open: 'Aucun ticket ouvert. Assignez-en un depuis la fiche d’une vulnérabilité.', closed: 'Aucun ticket clôturé pour le moment.' } as Record<string, string>)[this.view] || 'Aucun ticket.';
   }
 
   workloadKeys(): string[] {

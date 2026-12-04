@@ -15,15 +15,15 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
   template: `
     <section class="page-header">
       <div>
-        <p class="eyebrow">Scan Activity</p>
-        <h2>Operational scan jobs</h2>
+        <p class="eyebrow">Scans</p>
+        <h2>Lancer et suivre les scans</h2>
       </div>
     </section>
 
     <section class="panel form-panel">
       <div class="table-header">
-        <h3>+ New Scan</h3>
-        <button type="button" class="secondary-button" (click)="refresh()">Refresh</button>
+        <h3>+ Nouveau scan</h3>
+        <button type="button" class="secondary-button" (click)="refresh()">Actualiser</button>
       </div>
       <form [formGroup]="form" (ngSubmit)="submit()">
         <div class="field-row">
@@ -36,7 +36,7 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
           </label>
 
           <label>
-            <span>Target</span>
+            <span>Cible</span>
             <input type="text" formControlName="target" placeholder="192.168.47.129 (Metasploitable 2)" />
           </label>
 
@@ -47,13 +47,13 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
         </div>
 
         <div class="actions">
-          <button type="submit" [disabled]="form.invalid || submitting">{{ submitting ? 'Starting...' : 'Launch Scan' }}</button>
-          <span class="hint">Internal target only. Scanner runs in the secured runner.</span>
+          <button type="submit" [disabled]="form.invalid || submitting">{{ submitting ? 'Démarrage…' : 'Lancer le scan' }}</button>
+          <span class="hint">Cible interne uniquement. Le scanner tourne dans le runner isolé.</span>
           <span class="error" *ngIf="errorMessage">{{ errorMessage }}</span>
         </div>
 
         <div class="form-note" *ngIf="form.value.scanner === 'openvas'">
-          OpenVAS is available only through the existing internal runner path. Use it only when the runner confirms the toolchain is ready.
+          OpenVAS passe par le runner interne. Le scan complet de Metasploitable 2 dure environ 15 minutes ; le résultat est importé dans DefectDojo puis analysé.
         </div>
       </form>
     </section>
@@ -61,31 +61,31 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
     <ng-container *ngIf="scans$ | async as listing; else loadingTemplate">
       <section class="panel table-panel">
         <div class="table-header">
-          <h3>Scan Jobs</h3>
+          <h3>Historique des scans</h3>
         </div>
 
         <div class="table-wrap" *ngIf="listing.results.length; else emptyState">
           <table>
             <thead>
               <tr>
-                <th>Status</th>
+                <th>Statut</th>
                 <th>Type</th>
-                <th>Target</th>
+                <th>Cible</th>
                 <th>Ports</th>
-                <th>Started</th>
-                <th>Completed</th>
-                <th>Findings</th>
-                <th>Job ID</th>
+                <th>Début</th>
+                <th>Fin</th>
+                <th>Résultats</th>
+                <th>Identifiant</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let scan of listing.results" (click)="selectScan(scan)" class="scan-row" [class.selected]="isSelected(scan)">
                 <td><span class="status-badge" [ngClass]="statusClass(scan.status)">{{ scan.status || 'PENDING' }}</span></td>
-                <td>{{ scan.scan_type || 'Unknown' }}</td>
+                <td>{{ scan.scan_type || 'Inconnu' }}</td>
                 <td>{{ scan.target || 'N/A' }}</td>
                 <td>{{ scan.target_ports || scan.ports || 'N/A' }}</td>
-                <td>{{ scan.started_at ? (scan.started_at | date:'medium') : 'Not started' }}</td>
-                <td>{{ scan.completed_at ? (scan.completed_at | date:'medium') : 'In progress' }}</td>
+                <td>{{ scan.started_at ? (scan.started_at | date:'medium') : 'Pas démarré' }}</td>
+                <td>{{ scan.completed_at ? (scan.completed_at | date:'medium') : 'En cours' }}</td>
                 <td>{{ scan.finding_count ?? 'N/A' }}</td>
                 <td class="mono">{{ scan.job_id || scan.id || 'N/A' }}</td>
               </tr>
@@ -97,30 +97,30 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
       <section class="panel detail-panel" *ngIf="selectedScan as selected">
         <div class="detail-header">
           <div>
-            <p class="eyebrow">Selected job</p>
-            <h3>{{ selected.target || 'Unknown target' }} · {{ selected.scan_type || 'scan' }}</h3>
+            <p class="eyebrow">Scan sélectionné</p>
+            <h3>{{ selected.target || 'Cible inconnue' }} · {{ selected.scan_type || 'scan' }}</h3>
           </div>
           <div class="detail-actions" *ngIf="canCancel(selected)">
             <button type="button" class="secondary-button" [disabled]="cancelingId === selectedJobId(selected)" (click)="cancelSelectedScan($event)">
-              {{ cancelingId === selectedJobId(selected) ? 'Cancelling...' : 'Cancel Scan' }}
+              {{ cancelingId === selectedJobId(selected) ? 'Annulation…' : 'Annuler le scan' }}
             </button>
           </div>
         </div>
 
         <div class="detail-grid">
-          <div><span class="label">Status</span><strong><span class="status-badge" [ngClass]="statusClass(selected.status)">{{ selected.status || 'PENDING' }}</span></strong></div>
-          <div><span class="label">Type</span><strong>{{ selected.scan_type || 'Unknown' }}</strong></div>
-          <div><span class="label">Target</span><strong>{{ selected.target || 'N/A' }}</strong></div>
+          <div><span class="label">Statut</span><strong><span class="status-badge" [ngClass]="statusClass(selected.status)">{{ selected.status || 'PENDING' }}</span></strong></div>
+          <div><span class="label">Type</span><strong>{{ selected.scan_type || 'Inconnu' }}</strong></div>
+          <div><span class="label">Cible</span><strong>{{ selected.target || 'N/A' }}</strong></div>
           <div><span class="label">Ports</span><strong>{{ selected.target_ports || selected.ports || 'N/A' }}</strong></div>
-          <div><span class="label">Started</span><strong>{{ selected.started_at ? (selected.started_at | date:'medium') : 'Not started' }}</strong></div>
-          <div><span class="label">Completed</span><strong>{{ selected.completed_at ? (selected.completed_at | date:'medium') : 'In progress' }}</strong></div>
-          <div><span class="label">Finding Count</span><strong>{{ selected.finding_count ?? 'N/A' }}</strong></div>
-          <div><span class="label">DefectDojo Test ID</span><strong>{{ selected.dojo_test_id ?? 'N/A' }}</strong></div>
-          <div><span class="label">AI analysis</span><strong>{{ aiSummary(selected) }}</strong></div>
+          <div><span class="label">Début</span><strong>{{ selected.started_at ? (selected.started_at | date:'medium') : 'Pas démarré' }}</strong></div>
+          <div><span class="label">Fin</span><strong>{{ selected.completed_at ? (selected.completed_at | date:'medium') : 'En cours' }}</strong></div>
+          <div><span class="label">Résultats</span><strong>{{ selected.finding_count ?? 'N/A' }}</strong></div>
+          <div><span class="label">Test DefectDojo</span><strong>{{ selected.dojo_test_id ?? 'N/A' }}</strong></div>
+          <div><span class="label">Analyse IA</span><strong>{{ aiSummary(selected) }}</strong></div>
         </div>
 
         <div class="detail-error" *ngIf="selected.error">
-          <strong>Error:</strong> {{ selected.error }}
+          <strong>Erreur :</strong> {{ selected.error }}
         </div>
       </section>
     </ng-container>
@@ -130,7 +130,7 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
     </ng-template>
 
     <ng-template #emptyState>
-      <div class="empty-state">No scan jobs available.</div>
+      <div class="empty-state">Aucun scan pour le moment.</div>
     </ng-template>
   `,
   styles: [

@@ -70,7 +70,7 @@ interface ActionButton {
 
         <form class="action-form" *ngIf="selected" (ngSubmit)="submit()">
           <div class="row" *ngIf="selected.key === 'assign' || selected.key === 'reassign'">
-            <label>Technician
+            <label>Technicien
               <select name="assignee" [(ngModel)]="assignee" required>
                 <option value="" disabled>Choisir…</option>
                 <option *ngFor="let m of technicians()" [value]="m.id">{{ m.name }}</option>
@@ -84,13 +84,13 @@ interface ActionButton {
             <textarea name="comment" rows="3" [(ngModel)]="comment" [required]="selected.needsComment" maxlength="1000"></textarea>
           </label>
           <div class="form-actions">
-            <button type="submit" [disabled]="busy">{{ busy ? 'Saving...' : 'Confirm: ' + selected.label }}</button>
+            <button type="submit" [disabled]="busy">{{ busy ? 'Enregistrement…' : 'Confirmer : ' + selected.label }}</button>
             <button type="button" class="link" (click)="selected = null">Annuler</button>
           </div>
         </form>
       </div>
       <div class="muted" *ngIf="user && !available().length && !loading">
-        No action for {{ user.name }} on this ticket right now.
+        Aucune action possible pour {{ user.name }} sur ce ticket pour le moment.
       </div>
 
       <div class="message error" *ngIf="error">{{ error }}</div>
