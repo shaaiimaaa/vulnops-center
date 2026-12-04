@@ -9,7 +9,7 @@ import { ROLE_LABEL, TeamMember } from '../../core/models/ticket.model';
 import { DashboardApiService } from '../../core/services/dashboard-api.service';
 import { SessionService } from '../../core/services/session.service';
 
-/** Top bar: Vigie brand, navigation, lab target with an overall health dot, actor, refresh. */
+/** Top bar: VulnOps Center brand, navigation, lab target with an overall health dot, actor, refresh. */
 @Component({
   selector: 'app-command-bar',
   standalone: true,
@@ -17,13 +17,13 @@ import { SessionService } from '../../core/services/session.service';
   template: `
     <header class="head">
       <div class="inner">
-        <a class="brand" routerLink="/overview" aria-label="Vigie, accueil">
+        <a class="brand" routerLink="/overview" aria-label="VulnOps Center, accueil">
           <span class="logo" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
             </svg>
           </span>
-          <span class="name">Vigie</span>
+          <span class="name">VulnOps Center</span>
           <span class="tagline">Pilotage des vulnérabilités</span>
         </a>
 
@@ -66,7 +66,7 @@ import { SessionService } from '../../core/services/session.service';
     .refresh { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text-2); cursor: pointer; font-size: 1rem; }
     .refresh:hover { background: var(--hover); }
     @media (max-width: 1600px) { .tagline { display: none; } }
-    @media (max-width: 1300px) { .target { display: none; } }
+    @media (max-width: 1500px) { .target { display: none; } }
   `],
 })
 export class CommandBarComponent implements OnInit {

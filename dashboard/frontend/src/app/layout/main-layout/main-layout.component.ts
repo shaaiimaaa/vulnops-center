@@ -19,7 +19,7 @@ import { CommandBarComponent } from '../command-bar/command-bar.component';
       <h1 class="page-title" *ngIf="pageTitle !== 'Tableau de bord' && pageTitle !== 'Détail'">{{ pageTitle }}</h1>
       <router-outlet></router-outlet>
     </main>
-    <footer class="foot">Vigie · plateforme de pilotage des vulnérabilités · usage en laboratoire uniquement</footer>
+    <footer class="foot">VulnOps Center · plateforme de pilotage des vulnérabilités · usage en laboratoire uniquement</footer>
   `,
   styles: [
     `
@@ -57,7 +57,7 @@ export class MainLayoutComponent implements OnInit {
     let child = this.route.firstChild;
     while (child?.firstChild) child = child.firstChild;
     this.pageTitle = child?.snapshot.data?.['title'] || 'Tableau de bord';
-    this.title.setTitle(`${this.pageTitle} · Vigie`);
+    this.title.setTitle(`${this.pageTitle} · VulnOps Center`);
   }
 
   onRefresh(): void {

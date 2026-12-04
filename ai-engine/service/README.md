@@ -1,4 +1,4 @@
-# Vigie, moteur de risque (couche 3)
+# VulnOps Center, moteur de risque (couche 3)
 
 FastAPI service that enriches DefectDojo findings. DefectDojo remains the only store of findings:
 the engine reads findings through the API and writes its analysis back as a **finding note** tagged `[VOC-AI]`.

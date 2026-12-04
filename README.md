@@ -1,6 +1,4 @@
-# 👁️ Vigie, pilotage des vulnérabilités
-
-<sub>Dépôt <code>vulnops-center</code>. « Vigie » : celle qui fait le guet et signale le danger avant qu'il n'arrive.</sub>
+# 🛡️ VulnOps Center
 
 > Une chaîne locale de gestion des vulnérabilités, testée sur **Metasploitable 2** :
 > on scanne la machine, on centralise les résultats, on calcule un risque
@@ -13,7 +11,7 @@
 ![Dashboard](https://img.shields.io/badge/dashboard-Angular%2019-teal)
 
 <p align="center">
-  <img src="docs/overview.png" alt="Tableau de bord Vigie sur le scan OpenVAS de Metasploitable 2" width="95%">
+  <img src="docs/tableau-de-bord.png" alt="Tableau de bord VulnOps Center sur le scan OpenVAS de Metasploitable 2" width="95%">
   <br><sub>Tableau de bord alimenté par le vrai scan OpenVAS de Metasploitable 2 fourni dans <code>samples/</code> (58 résultats).</sub>
 </p>
 
@@ -170,7 +168,7 @@ lisibles, en français.
   ou OpenVAS sur la cible), Statistiques, Rapports, Paramètres.
 
 <p align="center">
-  <img src="docs/finding-detail.png" alt="Fiche vsftpd 2.3.4 : score, vraisemblance, impact, plan de remédiation" width="90%">
+  <img src="docs/fiche-vulnerabilite.png" alt="Fiche vsftpd 2.3.4 : score, vraisemblance, impact, plan de remédiation" width="90%">
   <br><sub>Fiche « vsftpd 2.3.4 backdoor » du scan réel : P1, vraisemblance 5 × impact 4.</sub>
 </p>
 
