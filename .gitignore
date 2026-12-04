@@ -1,0 +1,28 @@
+# secrets: only *.env.example files are committed
+.env
+*.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+pass.txt
+node_modules/
+dist/
+.angular/
+__pycache__/
+*.sql
+defectdojo/
+venv/
+.venv/
+
+# brand assets (official logos) are never committed
+dashboard/frontend/public/brand/*
+!dashboard/frontend/public/brand/README.md
+
+# local data and logs
+*.log
+.DS_Store

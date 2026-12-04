@@ -1,0 +1,101 @@
+/* VulnOps Center - "Night Ops" theme.
+   Dark operations-room palette: every page reads these CSS variables, so the whole
+   dashboard can be re-themed from this file alone. */
+:root {
+  color-scheme: dark;
+
+  --primary: #2dd4bf;        /* teal: actions, active tab, focus */
+  --primary-dark: #e6edf7;   /* headings (light on dark) */
+  --accent: #f59e0b;         /* amber: target, warnings */
+  --ai: #a78bfa;             /* AI-generated content */
+
+  --bg: #070d1a;
+  --surface: #0f1729;
+  --surface-alt: #131d33;
+  --hover: #18243f;
+  --border: #22304d;
+
+  --text: #e6edf7;
+  --text-2: #b6c2d6;
+  --text-muted: #7d8aa3;
+
+  --sev-critical: #f43f5e;
+  --sev-high: #fb923c;
+  --sev-medium: #facc15;
+  --sev-low: #38bdf8;
+  --ok: #34d399;
+
+  --radius: 6px;
+  --shadow: 0 0 0 1px rgba(45, 212, 191, 0.04), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  font-family: "Inter", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(45, 212, 191, 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(245, 158, 11, 0.05), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+body { min-height: 100vh; }
+
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { color: var(--primary-dark); font-weight: 600; letter-spacing: -0.01em; }
+h3 { text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.12em; color: var(--text-muted); }
+
+a { color: var(--primary); }
+
+button, input, textarea, select { font: inherit; }
+
+input, select, textarea {
+  background: var(--surface-alt) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius);
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid rgba(45, 212, 191, 0.35); border-color: var(--primary) !important; }
+
+button[type="submit"], .primary-button {
+  background: var(--primary) !important;
+  color: #04201c !important;
+  border: 1px solid var(--primary) !important;
+  font-weight: 600;
+}
+button[type="submit"]:disabled { opacity: 0.45; }
+
+/* Panels: flat, bordered, with a thin teal top edge */
+.table-wrapper, .card, .panel {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-top: 2px solid rgba(45, 212, 191, 0.35) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow);
+}
+
+table { border-collapse: collapse; }
+table th {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--surface-alt);
+}
+table td { border-color: var(--border) !important; }
+tr:hover td { background: var(--hover); }
+
+.mono, code, pre { font-family: var(--mono); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #26344f; border-radius: 999px; }

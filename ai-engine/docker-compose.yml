@@ -1,0 +1,52 @@
+# VulnOps Center layer 3 - AI engine (FastAPI) + local LLM (Ollama). No cloud API is used.
+# Build:  docker build --network=host -t ai-engine-ai-engine ./service   (host network: pip DNS fix on Kali)
+# Start:  cd ~/vulnops-center/ai-engine && docker compose up -d
+# Model:  docker exec vulnops-ollama ollama pull phi3:mini   (optional: mistral, needs a GPU for <30 s)
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: vulnops-ollama
+    environment:
+      # 11 GB VM: never keep Mistral and Phi-3 in RAM together (that caused swapping and timeouts)
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+    volumes:
+      - ollama_models:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    networks: [ai_internal]
+    restart: unless-stopped
+
+  ai-engine:
+    build:
+      context: ./service
+    image: ai-engine-ai-engine
+    container_name: vulnops-ai-engine
+    env_file: ../.env            # DOJO_API_TOKEN, VOC_AI_API_KEY (never committed)
+    environment:
+      DOJO_URL: http://nginx:8080
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-phi3:mini}       # CDC section 6: light model on CPU-only hardware
+      OLLAMA_FALLBACK_MODEL: ${OLLAMA_FALLBACK_MODEL:-none}  # set to mistral on a GPU host
+      LLM_MIN_SCORE: "7.0"
+      OLLAMA_NUM_THREAD: ${OLLAMA_NUM_THREAD:-0}
+      OLLAMA_NUM_PREDICT: ${OLLAMA_NUM_PREDICT:-90}    # max output tokens; lower = faster, shorter plans
+      MODEL_PATH: /data/risk_model.joblib
+      ASSET_CRITICALITY_FILE: /data/asset_criticality.json
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on: [ollama]
+    networks: [ai_internal, defectdojo_default]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+networks:
+  ai_internal:
+    driver: bridge
+  defectdojo_default:
+    external: true
+
+volumes:
+  ollama_models:

@@ -1,0 +1,93 @@
+services:
+  dashboard-backend:
+    build:
+      context: ./backend
+    container_name: vulnops-dashboard-backend
+    env_file:
+      - ./backend/.env
+    environment:
+      PORT: 8081
+      DD_API_URL: http://host.docker.internal:8080/api/v2
+      FRONTEND_URL: http://localhost:4200
+      AI_ENGINE_URL: http://vulnops-ai-engine:8000
+    ports:
+      - "127.0.0.1:8081:8081"   # no auth on the API yet: local access only
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - scan_jobs:/app/data     # scan job history survives restarts and rebuilds
+    networks:
+      - dashboard_internal
+      - ai-engine_ai_internal   # reach the AI engine health endpoint (start ai-engine first)
+
+  dashboard-frontend:
+    build:
+      context: ./frontend
+      args:
+        API_BASE_URL: http://localhost:8081/api
+    container_name: vulnops-dashboard-frontend
+    ports:
+      - "127.0.0.1:4200:80"
+    depends_on:
+      - dashboard-backend
+    networks:
+      - dashboard_internal
+
+  security-runner:
+    build:
+      context: ./security-runner
+    container_name: vulnops-security-runner
+    # Secrets come only from the env files (never committed):
+    #   backend/.env -> DD_API_TOKEN
+    #   ../.env      -> VOC_AI_API_KEY, OPENVAS_USERNAME, OPENVAS_PASSWORD
+    env_file:
+      - ./backend/.env
+      - ../.env
+    environment:
+      PORT: 8082
+      DD_API_URL: http://nginx:8080/api/v2
+      DOJO_URL: http://nginx:8080          # overrides any host value from ../.env
+      AI_ENGINE_URL: http://vulnops-ai-engine:8000
+      AI_TIMEOUT_SECONDS: "900"
+      OPENVAS_SOCKET_PATH: /run/gvmd/gvmd.sock
+      REPORTS_PATH: /reports
+      SCRIPTS_ROOT: /scripts
+      SCANNERS_ROOT: /scanners
+      MAX_CONCURRENT_JOBS: "2"
+      NMAP_TIMEOUT_SECONDS: "600"
+      OPENVAS_TIMEOUT_SECONDS: "900"
+    expose:
+      - "8082"
+    volumes:
+      - ../scripts:/scripts:ro
+      - ../scanners:/scanners:ro
+      - ../scanners:/reports:rw
+      - type: volume
+        source: greenbone-community-edition_gvmd_socket_vol
+        target: /run/gvmd
+        read_only: true
+    networks:
+      - dashboard_internal
+      - defectdojo_default
+      - greenbone-community-edition_default
+      - ai-engine_ai_internal
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  dashboard_internal:
+    driver: bridge
+  defectdojo_default:
+    external: true
+  greenbone-community-edition_default:
+    external: true
+  ai-engine_ai_internal:
+    external: true
+
+volumes:
+  greenbone-community-edition_gvmd_socket_vol:
+    external: true
+  scan_jobs:
