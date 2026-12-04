@@ -83,7 +83,7 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
                 <td><span class="status-badge" [ngClass]="statusClass(scan.status)">{{ scan.status || 'PENDING' }}</span></td>
                 <td>{{ scan.scan_type || 'Inconnu' }}</td>
                 <td>{{ scan.target || 'N/A' }}</td>
-                <td>{{ scan.target_ports || scan.ports || 'N/A' }}</td>
+                <td>{{ scan.target_ports || scan.ports || (scan.scan_type === 'openvas' ? 'tous' : 'N/A') }}</td>
                 <td>{{ scan.started_at ? (scan.started_at | date:'medium') : 'Pas démarré' }}</td>
                 <td>{{ scan.completed_at ? (scan.completed_at | date:'medium') : 'En cours' }}</td>
                 <td>{{ scan.finding_count ?? 'N/A' }}</td>
@@ -111,7 +111,7 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
           <div><span class="label">Statut</span><strong><span class="status-badge" [ngClass]="statusClass(selected.status)">{{ selected.status || 'PENDING' }}</span></strong></div>
           <div><span class="label">Type</span><strong>{{ selected.scan_type || 'Inconnu' }}</strong></div>
           <div><span class="label">Cible</span><strong>{{ selected.target || 'N/A' }}</strong></div>
-          <div><span class="label">Ports</span><strong>{{ selected.target_ports || selected.ports || 'N/A' }}</strong></div>
+          <div><span class="label">Ports</span><strong>{{ selected.target_ports || selected.ports || (selected.scan_type === 'openvas' ? 'tous' : 'N/A') }}</strong></div>
           <div><span class="label">Début</span><strong>{{ selected.started_at ? (selected.started_at | date:'medium') : 'Pas démarré' }}</strong></div>
           <div><span class="label">Fin</span><strong>{{ selected.completed_at ? (selected.completed_at | date:'medium') : 'En cours' }}</strong></div>
           <div><span class="label">Résultats</span><strong>{{ selected.finding_count ?? 'N/A' }}</strong></div>
@@ -296,7 +296,8 @@ export class ScansPageComponent implements OnInit, OnDestroy {
     const payload = {
       scanner: this.form.value.scanner as 'nmap' | 'openvas',
       target: (this.form.value.target || '').trim(),
-      ports: (this.form.value.ports || '6379').trim(),
+      // OpenVAS scans its full port list: only Nmap needs explicit ports.
+      ports: this.form.value.scanner === 'openvas' ? ((this.form.value.ports || '').trim() || undefined) : (this.form.value.ports || '6379').trim(),
     };
 
     this.api.createScan(payload).subscribe({

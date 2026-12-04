@@ -65,8 +65,8 @@ import { SessionService } from '../../core/services/session.service';
     select { padding: .4rem .5rem; border-radius: 8px; max-width: 150px; font-size: .82rem; }
     .refresh { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text-2); cursor: pointer; font-size: 1rem; }
     .refresh:hover { background: var(--hover); }
-    @media (max-width: 1600px) { .tagline { display: none; } }
-    @media (max-width: 1500px) { .target { display: none; } }
+    @media (max-width: 2100px) { .tagline { display: none; } }
+    @media (max-width: 2000px) { .target { display: none; } }
   `],
 })
 export class CommandBarComponent implements OnInit {

@@ -214,8 +214,8 @@ export class TicketPanelComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   actionLabel(action: string): string {
-    return ({ assign: 'assigned the ticket', reassign: 'reassigned the ticket', start: 'started the work', resolve: 'marked it as fixed',
-      verify: 'verified the fix and closed it', reject: 'rejected the fix (escalated)', acknowledge: 'handled the escalation' } as Record<string, string>)[action] || action;
+    return ({ assign: 'a assigné le ticket', reassign: 'a réassigné le ticket', start: 'a commencé le travail', resolve: 'a marqué la correction',
+      verify: 'a vérifié et clôturé', reject: 'a rejeté la correction (escalade)', acknowledge: 'a traité l’escalade' } as Record<string, string>)[action] || action;
   }
 
   // Mirrors the server rules so only possible actions are shown (the server still enforces them).
